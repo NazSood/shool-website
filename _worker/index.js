@@ -1,21 +1,26 @@
 // shoolrobotics.com Worker.
-// Everything is served from the static assets as before, EXCEPT /shoolZeroMission/*,
-// which is forwarded to the Shool Zero mission server on the VPS (through a
-// Cloudflare Tunnel, MISSION_ORIGIN) where the page lives under /shoolZero/.
+// Everything is served from the static assets as before, EXCEPT the paths in ROUTES, which are forwarded to
+// servers on the VPS through the Cloudflare Tunnel (MISSION_ORIGIN):
+//   /shoolZeroMission/*  -> /shoolZero/*  (Shool Zero mission page, port 8800)
+//   /zeroCEMA/*          -> /zeroCEMA/*   (Shool CEMA node page, port 8803; same password as the mission page)
 // Pages, API calls and the live WebSocket all go through here.
 
-const PUBLIC = '/shoolZeroMission';
-const ORIGIN_BASE = '/shoolZero';
+const ROUTES = [
+  { pub: '/shoolZeroMission', origin: '/shoolZero', name: 'Shool Zero mission server' },
+  { pub: '/zeroCEMA', origin: '/zeroCEMA', name: 'Shool CEMA node page' },
+];
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === PUBLIC) {
-      // the page uses relative links, so it must be opened with the trailing slash
-      return Response.redirect(url.origin + PUBLIC + '/' + url.search, 301);
-    }
-    if (!url.pathname.startsWith(PUBLIC + '/')) {
+    const route = ROUTES.find((r) => url.pathname === r.pub || url.pathname.startsWith(r.pub + '/'));
+    if (!route) {
       return env.ASSETS.fetch(request);
+    }
+    const { pub: PUBLIC, origin: ORIGIN_BASE } = route;
+    if (url.pathname === PUBLIC) {
+      // the pages use relative links, so they must be opened with the trailing slash
+      return Response.redirect(url.origin + PUBLIC + '/' + url.search, 301);
     }
 
     const target = new URL(ORIGIN_BASE + url.pathname.slice(PUBLIC.length) + url.search, env.MISSION_ORIGIN);
@@ -30,16 +35,17 @@ export default {
     try {
       resp = await fetch(upstream, { redirect: 'manual' });
     } catch (e) {
-      return new Response('Shool Zero mission server is not reachable right now.', { status: 502 });
+      return new Response(route.name + ' is not reachable right now.', { status: 502 });
     }
 
     const headers = new Headers(resp.headers);
-    // The server sets its cookie for /shoolZero/; the browser sees /shoolZeroMission/
+    // The server sets its cookie for ORIGIN_BASE/; the browser sees PUBLIC/
     const cookies = resp.headers.getSetCookie ? resp.headers.getSetCookie() : [];
     if (cookies.length) {
       headers.delete('Set-Cookie');
+      const re = new RegExp('Path=' + ORIGIN_BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/?(?=;|$)', 'i');
       for (let c of cookies) {
-        c = c.replace(/Path=\/shoolZero\/?(?=;|$)/i, 'Path=' + PUBLIC + '/');
+        c = c.replace(re, 'Path=' + PUBLIC + '/');
         if (!/;\s*Secure/i.test(c)) c += '; Secure';
         headers.append('Set-Cookie', c);
       }
@@ -52,6 +58,7 @@ export default {
       }
     }
     headers.set('Cache-Control', 'no-store');
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
     return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
   },
 };
