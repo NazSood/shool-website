@@ -3,11 +3,13 @@
 // servers on the VPS through the Cloudflare Tunnel (MISSION_ORIGIN):
 //   /shoolZeroMission/*  -> /shoolZero/*  (Shool Zero mission page, port 8800)
 //   /zeroCEMA/*          -> /zeroCEMA/*   (Shool CEMA node page, port 8803; same password as the mission page)
+//   /shoolAutoZeroMission/* -> /shoolAutoZero/* (Shool Auto Zero mission page, port 8800; same password)
 // Pages, API calls and the live WebSocket all go through here.
 
 const ROUTES = [
   { pub: '/shoolZeroMission', origin: '/shoolZero', name: 'Shool Zero mission server' },
   { pub: '/zeroCEMA', origin: '/zeroCEMA', name: 'Shool CEMA node page' },
+  { pub: '/shoolAutoZeroMission', origin: '/shoolAutoZero', name: 'Shool Auto Zero mission server' },
 ];
 
 export default {
