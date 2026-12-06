@@ -424,6 +424,7 @@ function shoolRealScene(THREE, canvas, opts) {
   const TC = { x: -6.6, z: 0.9, rx: 3.9, rz: 3.3 }; // Shool-ZERO trail ellipse
   const SIDEWALK_Y = 0.15, ROAD_Y = 0.02;
   const CC = { x: -5.6, z: 7.4, hx: 2.7, hz: 1.65 };   // fenced compound on the remote side
+  const ZEBRA_X = BC.x + 0.8;                         // zebra crossing on the front straight (clear of the parked sedan)
   const sdBox = (x, z, hx, hz) => { const dx = Math.abs(x) - hx, dz = Math.abs(z) - hz; return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0); };
   const inCompound = (x, z, pad) => sdBox(x - CC.x, z - CC.z, CC.hx, CC.hz) < (pad || 0);
 
@@ -847,7 +848,7 @@ function shoolRealScene(THREE, canvas, opts) {
     // zebra crossing on the front straight
     const barG = new THREE.PlaneGeometry(1.3, 0.3); barG.rotateX(-Math.PI / 2); disposables.push(barG);
     const z0 = BC.z + WALK.hz + 0.25;
-    for (let k = 0; k < 4; k++) add(barG, white, BC.x + 0.25, ROAD_Y + 0.007, z0 + k * 0.5, world, false, true);
+    for (let k = 0; k < 4; k++) add(barG, white, ZEBRA_X, ROAD_Y + 0.007, z0 + k * 0.5, world, false, true);
   })();
   function building(x0, x1, z0, z1, hgt, kind, opt) {
     opt = opt || {};
@@ -905,7 +906,11 @@ function shoolRealScene(THREE, canvas, opts) {
     lightPool(g, 0.62, -0.06, 0, 1.7, 0.75);
   }
   const outer = rrWalker(ROAD.hx + 0.45, ROAD.hz + 0.45, ROAD.r + 0.45);
-  for (let s = 0.8; s < outer.total; s += 5.2) { const p = outer.at(s); if (Math.hypot(p.x, p.z) < R - 0.4 && p.x > 0.6) lamp(p.x, p.z, Math.atan2(p.nz, -p.nx)); }
+  for (let s = 0.8; s < outer.total; s += 5.2) {
+    const p = outer.at(s); let px = p.x;
+    if (Math.abs(p.z - (BC.z + ROAD.hz + 0.45)) < 0.05 && Math.abs(px - ZEBRA_X) < 1.2) px = ZEBRA_X + 1.15;  // keep the crossing clear
+    if (Math.hypot(px, p.z) < R - 0.4 && px > 0.6) lamp(px, p.z, Math.atan2(p.nz, -p.nx));
+  }
   const leafCols = [0x9a5a26, 0xa8782e, 0x5e6b2e, 0x8c4524, 0x76762f];
   function tree(x, z, s) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = rnd() * 6.3; world.add(g);
@@ -1045,7 +1050,7 @@ function shoolRealScene(THREE, canvas, opts) {
   // people on the plaza and at the crossing (scenery)
   const lawnWalker = person({ shirt: 0xd1a23a });
   const waiter = person({ shirt: 0x3d6b45 });
-  waiter.g.position.set(BC.x + 1.05, 0.02, BC.z + ROAD.hz + 0.45); waiter.g.rotation.y = Math.PI / 2;
+  waiter.g.position.set(ZEBRA_X - 1.15, 0.02, BC.z + ROAD.hz + 0.5); waiter.g.rotation.y = Math.PI / 2;
 
   // ---------------- easter egg: a brown bear that lives in the red container
   const furTex = tex(128, 128, (c, w, h) => {
@@ -1237,124 +1242,120 @@ function shoolRealScene(THREE, canvas, opts) {
     m4.makeBasis(fwd, up, rgt); obj.quaternion.setFromRotationMatrix(m4);
   }
 
-  // ---------------- easter egg: click the red container
+  // ---------------- easter egg: click the red container.
+  // A bear comes out and goes for the walker on the lawn; Auto Zero drives over, stands between them,
+  // flashes its light and sends warning pulses until the bear backs off and runs home.
   const EGG_D = redBox ? redBox.userData.door : { x: 0, z: 0 };
   const easeIO = (k) => { k = clamp01(k); return k * k * (3 - 2 * k); };
-  const egg = { st: 'idle', t: 0, x: 0, z: 0, hd: 0, sp: 0, tsp: 0, wi: 0, door: 0, wHold: false, wState: 'free', g0: new THREE.Vector3() };
+  const wrapA = (a) => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
   const LAWN_Z = BC.z + ROAD.hz + 1.7;
-  const OUT = [[EGG_D.x, EGG_D.z + 0.9, 0.9], [CC.x + 0.1, CC.z + 1.6, 1.1], [CC.x + 0.1, CC.z + 2.7, 1.6], [-1.5, 9.8, 2.3], [2.4, 9.3, 2.4], [3.0, LAWN_Z + 0.05, 2.4]];
-  const BACK = [[3.2, LAWN_Z + 0.05, 1.6], [2.4, 9.3, 1.7], [-1.5, 9.8, 1.7], [CC.x + 0.1, CC.z + 2.7, 1.5], [CC.x + 0.1, CC.z + 1.6, 1.0], [EGG_D.x, EGG_D.z + 0.9, 0.8], [EGG_D.x, EGG_D.z - 1.7, 0.8]];
-  const mouth = new THREE.Vector3(), lift = new THREE.Vector3();
+  const egg = { st: 'idle', t: 0, x: 0, z: 0, hd: 0, sp: 0, tsp: 0, wi: 0, door: 0 };
+  const OUT = [[EGG_D.x, EGG_D.z + 0.9, 0.9], [CC.x + 0.1, CC.z + 1.6, 1.1], [CC.x + 0.1, CC.z + 2.7, 1.6], [-1.5, 9.8, 2.3], [2.4, 9.3, 2.4], [3.0, LAWN_Z + 0.05, 2.2]];
+  const HOME = [[2.4, 9.3, 2.7], [-1.5, 9.8, 2.5], [CC.x + 0.1, CC.z + 2.7, 1.6], [CC.x + 0.1, CC.z + 1.6, 1.0], [EGG_D.x, EGG_D.z + 0.9, 0.8], [EGG_D.x, EGG_D.z - 1.7, 0.8]];
+  const lawnSt = { mode: 'free', t: 0 };
+  // Auto Zero's rescue run: along the sidewalk to the zebra crossing, across, then between the bear and the walker
+  const AZ_HALF = 0.85, CROSS_X = ZEBRA_X, SW_EDGE_Z = BC.z + WALK.hz - AZ_HALF, LAWN_EDGE_Z = BC.z + ROAD.hz + 0.12 + AZ_HALF;  // waits fully off the road
+  const sCross = nearestS(walk, CROSS_X, BC.z + WALK.hz);
+  const rz = { st: 'off', t: 0, x: 0, z: 0, y: SIDEWALK_Y, hd: 0, sp: 0, tsp: 0, rs: 0, dir: 1, off: SIDE, wi: 0, flash: 0, push: 0, anim: 0 };
+  let carV = 1.6;
+  const carM = { ahead: 99, side: 99 };
+  const carOnCrossing = () => carM.side < 1.4 && carM.ahead > -2.3 && carM.ahead < 1.9;
+  const tmpV = new THREE.Vector3();
+  // warning light on Auto Zero's nose (strobe glow + point light) and orange pulses on the ground
+  const flashTex = tex(64, 64, (c, w, h) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, 'rgba(255,244,222,0.9)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  const flashMat = new THREE.SpriteMaterial({ map: flashTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); disposables.push(flashMat);
+  const flashSpr = new THREE.Sprite(flashMat); flashSpr.position.set(0.31, 0.27, 0); flashSpr.scale.set(0.5, 0.5, 1); flashSpr.renderOrder = 5; auto.root.add(flashSpr);
+  const flashLight = new THREE.PointLight(0xfff2dc, 0, 7, 1.6); flashLight.position.set(0.33, 0.27, 0); auto.root.add(flashLight);
+  const ripples = [];
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.MeshBasicMaterial({ color: 0xff7a2f, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); disposables.push(m);
+    const gg = new THREE.RingGeometry(0.84, 1.0, 40, 1, -0.75, 1.5); gg.rotateX(-Math.PI / 2); disposables.push(gg);
+    const r = new THREE.Mesh(gg, m); r.renderOrder = 4; r.visible = false; world.add(r); ripples.push(r);
+  }
   function startEgg() {
     if (egg.st !== 'idle' || !redBox) return;
     egg.st = 'open'; egg.t = 0; egg.x = EGG_D.x; egg.z = EGG_D.z - 1.4; egg.hd = -Math.PI / 2; egg.sp = 0; egg.tsp = 0; egg.wi = 0;
     Object.assign(bear.pose, { rear: 0, headP: 0, headY: 0, jaw: 0, reach: 0, full: 0 });
+    lawnSt.mode = 'shift'; lawnSt.t = 0;
   }
   function steer(tx, tz, sp, dt, turnOnly) {
     const dx = tx - egg.x, dz = tz - egg.z, d = Math.hypot(dx, dz);
-    if (d > 1e-3) { let dh = Math.atan2(-dz, dx) - egg.hd; dh -= Math.round(dh / (Math.PI * 2)) * Math.PI * 2; egg.hd += dh * Math.min(1, dt * 5); }
+    if (d > 1e-3) egg.hd += wrapA(Math.atan2(-dz, dx) - egg.hd) * Math.min(1, dt * 5);
     if (turnOnly) return d;
     const st = Math.min(d, sp * dt); if (d > 1e-3) { egg.x += dx / d * st; egg.z += dz / d * st; }
     return d - st;
   }
+  function stage() {
+    const wx = lawnWalker.g.position.x, sx = Math.max(3.0, wx - 4.0);
+    return { sx, sz: LAWN_Z + 0.05, gx: Math.min(sx + 2.65, wx - 0.95), gz: LAWN_Z - 0.2 };
+  }
+  // ---- the bear
   function eggUpdate(dt) {
     if (egg.st === 'idle') return;
     egg.t += dt;
-    const P = bear.pose, W = lawnWalker, wp = W.g.position;
+    const P = bear.pose, wp = lawnWalker.g.position;
     const dW = Math.hypot(wp.x - egg.x, wp.z - egg.z);
     const next = (st) => { egg.st = st; egg.t = 0; };
-    const notice = () => { if (!egg.wHold) { egg.wHold = true; egg.wState = 'scared'; } };
     egg.sp += (egg.tsp - egg.sp) * Math.min(1, dt * 2.2);
+    const S = stage();
     switch (egg.st) {
       case 'open':
         egg.door = egg.t < 0.5 ? 0.06 * Math.abs(Math.sin(egg.t * 36)) : 1.85 * easeIO((egg.t - 0.5) / 0.8);
-        if (egg.t > 0.8) bear.g.visible = true;
+        if (egg.t > 0.8) { bear.g.visible = true; if (rz.st === 'off') rescueStart(); }
         if (egg.t > 1.3) { egg.wi = 0; next('out'); }
         break;
-      case 'out': case 'back': {
-        const path = egg.st === 'out' ? OUT : BACK; if (egg.wi >= path.length) egg.wi = path.length - 1;
-        const w = path[egg.wi]; egg.tsp = w[2];
+      case 'out': {
+        if (egg.wi >= OUT.length) egg.wi = OUT.length - 1;
+        const w = OUT[egg.wi]; egg.tsp = w[2];
         if (steer(w[0], w[1], egg.sp, dt) < 0.12) egg.wi++;
-        if (egg.st === 'out') {
-          if (egg.wi >= 3 && dW < 3.6) notice();
-          if (egg.wi >= 3 && dW < 1.7) next('rear'); else if (egg.wi >= path.length) next('chase');
-        } else if (egg.wi >= path.length - 1 && egg.z < EGG_D.z - 0.95) { bear.g.visible = false; P.full = 0; next('close'); }
+        if (egg.wi >= OUT.length) next('approach');
         break;
       }
-      case 'chase':
-        egg.tsp = 2.4; notice(); steer(wp.x, wp.z, egg.sp, dt);
-        if (dW < 1.7) next('rear');
+      case 'approach':
+        egg.tsp = 2.0;
+        if (steer(S.sx, S.sz, egg.sp, dt) < 0.1) { egg.tsp = egg.sp = 0; next(rz.st === 'guard' ? 'rear' : 'wait'); }
+        P.headP = lerp(P.headP, -0.15, Math.min(1, dt * 3));
+        break;
+      case 'wait':
+        // sniffing, waiting for an opening
+        egg.tsp = egg.sp = 0; steer(wp.x, wp.z, 0, dt, true);
+        P.headP = -0.28 + Math.sin(egg.t * 3) * 0.08; P.headY = Math.sin(egg.t * 1.6) * 0.3;
+        if (rz.st === 'guard' || egg.t > 12) { P.headY = 0; next('rear'); }
         break;
       case 'rear': {
-        egg.tsp = egg.sp = 0; steer(wp.x, wp.z, 0, dt, true);
-        const k = easeIO(egg.t / 0.75);
-        P.rear = 0.95 * k; P.headP = -0.6 * k; P.jaw = 0.5 * k; P.reach = 0.6 * k;
-        if (egg.t > 1.0) next('bite');
+        egg.tsp = egg.sp = 0; steer(auto.root.position.x, auto.root.position.z, 0, dt, true);
+        const k = easeIO(egg.t / 0.7);
+        P.rear = 0.95 * k; P.headP = lerp(P.headP, -0.3, k); P.headY = 0; P.jaw = 0.8 * k; P.reach = 0.6 * k;
+        if (egg.t > 0.7) next('roar');
         break;
       }
-      case 'bite': {
+      case 'roar':
         egg.tsp = egg.sp = 0;
-        const k = easeIO(egg.t / 0.3);
-        P.rear = lerp(0.95, 0.3, k); P.headP = lerp(-0.6, -0.12, k); P.jaw = lerp(0.5, 0.85, k); P.reach = lerp(0.6, 0.15, k);
-        egg.x += Math.cos(egg.hd) * 1.2 * dt; egg.z -= Math.sin(egg.hd) * 1.2 * dt;
-        if (egg.t > 0.3) { egg.g0.copy(wp); egg.wState = 'grabbed'; next('gulp'); }
+        P.jaw = 0.72 + 0.12 * Math.sin(egg.t * 32); P.reach = 0.6 + 0.12 * Math.sin(egg.t * 7);
+        if (egg.t > 1.7) next('drop');
+        break;
+      case 'drop': {
+        const k = easeIO(egg.t / 0.6);
+        P.rear = lerp(0.95, 0, k); P.jaw = lerp(0.8, 0, k); P.reach = lerp(0.6, 0, k); P.headP = lerp(-0.3, -0.38, k);
+        if (egg.t > 0.65) { egg.wi = 0; next('flee'); }
         break;
       }
-      case 'gulp': {
-        // bite shut, lift and shake, then swallow and drop back onto all fours
-        egg.tsp = egg.sp = 0; const q = egg.t;
-        if (q < 0.15) { P.jaw = lerp(0.85, 0.12, q / 0.15); P.rear = 0.3; P.headP = -0.12; }
-        else if (q < 0.75) { const k = easeIO((q - 0.15) / 0.5); P.jaw = 0.12; P.rear = lerp(0.3, 0.72, k); P.headP = lerp(-0.12, 0.1, k); P.headY = Math.sin(q * 20) * 0.22 * Math.sin(Math.PI * clamp01((q - 0.15) / 0.6)); }
-        else if (q < 1.15) { const k = easeIO((q - 0.75) / 0.4); P.headY = 0; P.rear = 0.72; P.headP = lerp(0.1, 0.55, k); P.jaw = q < 1.05 ? lerp(0.12, 0.6, k) : 0.05; }
-        else { const k = easeIO((q - 1.15) / 0.7); P.jaw = 0.26 * Math.max(0, Math.sin((q - 1.15) * 21)) * (1 - k); P.headP = lerp(0.55, 0, k); P.rear = lerp(0.72, 0, k); P.full = k; }
-        P.reach = q < 0.75 ? lerp(0.15, 0.45, clamp01(q / 0.3)) : lerp(0.45, 0, clamp01((q - 0.75) / 0.8));
-        if (q > 1.9) next('pause');
+      case 'flee': {
+        if (egg.wi >= HOME.length) egg.wi = HOME.length - 1;
+        const w = HOME[egg.wi]; egg.tsp = w[2];
+        if (steer(w[0], w[1], egg.sp, dt) < 0.15) egg.wi++;
+        P.headP = lerp(P.headP, egg.wi < 2 ? -0.3 : 0, Math.min(1, dt * 2));
+        if (egg.wi >= HOME.length - 1 && egg.z < EGG_D.z - 0.95) { bear.g.visible = false; next('close'); }
         break;
       }
-      case 'pause':
-        egg.tsp = egg.sp = 0;
-        P.headY = Math.sin(egg.t * 13) * 0.28 * (1 - clamp01(egg.t / 0.9));
-        if (egg.t > 1.0) { P.headY = 0; egg.wi = 0; next('back'); }
-        break;
       case 'close':
         egg.tsp = egg.sp = 0;
         egg.door = 1.85 * (1 - easeIO(egg.t / 0.8));
-        if (egg.t > 0.9) next('wait');
+        if (egg.t > 0.9) next('done');
         break;
-      case 'wait':
-        if (egg.t > 1.4) { egg.wHold = false; W.g.visible = true; W.g.rotation.x = 0; W.g.rotation.z = 0; W.g.scale.setScalar(0.001); egg.wState = 'spawn'; next('spawn'); }
+      case 'done':
+        if ((lawnSt.mode === 'free' && rz.st === 'off') || egg.t > 30) egg.st = 'idle';
         break;
-      case 'spawn':
-        W.g.scale.setScalar(Math.max(0.001, easeIO(egg.t / 0.6)));
-        if (egg.t > 0.6) { W.g.scale.setScalar(1); egg.wState = 'free'; egg.st = 'idle'; }
-        break;
-    }
-    // the walker: freezes with hands up, then gets scooped into the bear's mouth
-    if (egg.wHold) {
-      if (egg.wState === 'scared') {
-        W.g.rotation.y = Math.atan2(-(egg.z - wp.z), egg.x - wp.x);
-        W.update(dt, 0);
-        const tr = Math.sin(t * 38) * 0.07; W.armL.rotation.z = 2.55 + tr; W.armR.rotation.z = 2.55 - tr;
-      } else if (egg.wState === 'grabbed') {
-        const q = egg.t, fx = Math.cos(egg.hd), fz = -Math.sin(egg.hd);
-        bear.jaw.localToWorld(mouth.set(0.24, 0.0, 0)); world.worldToLocal(mouth);
-        let sc = 1;
-        if (q < 0.75) {
-          // held by the middle in the bear's jaws, feet off the ground, dangling
-          lift.set(mouth.x + fx * 0.12, mouth.y - 1.22, mouth.z + fz * 0.12);
-          if (q < 0.15) wp.lerpVectors(egg.g0, lift, easeIO(q / 0.15)); else wp.copy(lift);
-          W.g.rotation.z = Math.sin(t * 9) * 0.18;
-        } else {
-          // swallowed: shrinks into the mouth
-          const k = easeIO((q - 0.75) / 0.35); sc = lerp(1, 0.05, k);
-          wp.set(mouth.x + fx * 0.12 * (1 - k), mouth.y - 1.22 * sc, mouth.z + fz * 0.12 * (1 - k));
-          W.g.rotation.x = 1.3 * k;
-          if (q >= 1.1) { W.g.visible = false; egg.wState = 'gone'; }
-        }
-        W.g.scale.setScalar(sc);
-        W.legL.rotation.z = Math.sin(t * 26) * 0.7; W.legR.rotation.z = -Math.sin(t * 26) * 0.7;
-        W.armL.rotation.z = 2.4 + Math.sin(t * 22) * 0.4; W.armR.rotation.z = 2.4 - Math.sin(t * 22) * 0.4;
-      }
     }
     if (bear.g.visible) {
       bear.g.position.set(egg.x, H(egg.x, egg.z) + 0.02, egg.z);
@@ -1363,8 +1364,189 @@ function shoolRealScene(THREE, canvas, opts) {
     }
     if (redBox) redBox.userData.doors.forEach((d) => { d.piv.rotation.y = d.sd * egg.door; });
   }
+  // ---- the walker on the lawn
+  function lawnUpdate(dt) {
+    const W = lawnWalker, wp = W.g.position;
+    if (lawnSt.mode === 'free') return;
+    lawnSt.t += dt;
+    const dB = bear.g.visible ? Math.hypot(egg.x - wp.x, egg.z - wp.z) : 99;
+    const threat = bear.g.visible && egg.st !== 'flee' && egg.st !== 'close' && egg.st !== 'done';
+    if (lawnSt.mode === 'shift') {
+      // keeps strolling east (away from the bear's side), then stops
+      if (wp.x < 8.6) { wp.x = Math.min(8.6, wp.x + dt * 0.42); W.g.rotation.y = 0; W.update(dt, 0.42); } else W.update(dt, 0);
+      wp.z = LAWN_Z;
+      if (threat && dB < 6.0) { lawnSt.mode = 'scared'; lawnSt.t = 0; }
+    } else if (lawnSt.mode === 'scared') {
+      W.g.rotation.y = Math.atan2(-(egg.z - wp.z), egg.x - wp.x);
+      W.update(dt, 0);
+      const tr = Math.sin(t * 38) * 0.07; W.armL.rotation.z = 2.55 + tr; W.armR.rotation.z = 2.55 - tr;
+      if (!threat && (dB > 6.5 || !bear.g.visible)) { lawnSt.mode = 'relief'; lawnSt.t = 0; }
+    } else if (lawnSt.mode === 'relief') {
+      // turns to Auto Zero and waves thanks
+      const ap = auto.root.position;
+      W.g.rotation.y += wrapA(Math.atan2(-(ap.z - wp.z), ap.x - wp.x) - W.g.rotation.y) * Math.min(1, dt * 4);
+      W.update(dt, 0); W.armL.rotation.z = 0.15; W.armR.rotation.z = 2.95 + Math.sin(t * 11) * 0.35;
+      if (lawnSt.t > 2.4) { lawnSt.mode = 'rejoin'; lawnSt.t = 0; }
+    } else if (lawnSt.mode === 'rejoin') {
+      const lx = BC.x - 3.2 + 6.4 * (0.5 + 0.5 * Math.sin(t * 0.07)), dx = lx - wp.x, dz = LAWN_Z - wp.z, d = Math.hypot(dx, dz);
+      if (d < 0.06) { lawnSt.mode = 'free'; return; }
+      const st = Math.min(d, dt * 0.5); wp.x += dx / d * st; wp.z += dz / d * st;
+      W.g.rotation.y = Math.atan2(-dz, dx); W.update(dt, 0.5);
+    }
+  }
+  // ---- Auto Zero to the rescue
+  function rescueStart() {
+    const p = auto.root.position;
+    rz.st = 'alert'; rz.t = 0; rz.x = p.x; rz.z = p.z; rz.y = p.y; rz.hd = auto.root.rotation.y; rz.sp = 0; rz.tsp = 0;
+    rz.rs = sAuto; rz.off = lateral(sAuto).off; rz.flash = 0; rz.push = 0;
+    let d = sCross - sAuto; d -= Math.round(d / walk.total) * walk.total; rz.dir = d >= 0 ? 1 : -1;
+  }
+  function loopOff(s) {
+    let off = lateral(s).off, d = sWalker - s; d -= Math.round(d / walk.total) * walk.total;
+    if (Math.abs(d) < 2.2) off = Math.min(off, lateral(sWalker).off - 1.15);
+    return off;
+  }
+  const loopHd = (s, dir) => { const a = walk.at(s, rz.off), b = walk.at(s + dir * 0.3, rz.off); return Math.atan2(-(b.z - a.z), b.x - a.x); };
+  function pivot(target, dt) { const dh = wrapA(target - rz.hd); rz.hd += Math.sign(dh) * Math.min(Math.abs(dh), dt * 2.6); rz.anim = Math.abs(dh) > 0.03 ? 0.5 : 0; return Math.abs(dh) < 0.03; }
+  function drive(tx, tz, dt) {
+    const dx = tx - rz.x, dz = tz - rz.z, d = Math.hypot(dx, dz), dh = wrapA(Math.atan2(-dz, dx) - rz.hd);
+    rz.hd += Math.sign(dh) * Math.min(Math.abs(dh), dt * 2.6);
+    const st = Math.min(d, rz.sp * dt * Math.max(0, Math.cos(dh)));
+    rz.x += Math.cos(rz.hd) * st; rz.z -= Math.sin(rz.hd) * st; rz.anim = rz.sp;
+    return d;
+  }
+  function crossPath(back) {
+    const S = stage(), pc = walk.at(sCross, lateral(sCross).off);
+    return back ? [[CROSS_X, LAWN_EDGE_Z, 1.5], [CROSS_X, SW_EDGE_Z, 1.3], [pc.x, pc.z, 1.0]] : [[CROSS_X, SW_EDGE_Z, 1.4], [CROSS_X, LAWN_EDGE_Z, 1.7], [S.gx, S.gz, 1.9]];
+  }
+  const rpts = [];
+  function routeTo(pts) {
+    // dashed planned route from just ahead of Auto Zero along the given points
+    const rpos = routeGeo.getAttribute('position'), ld = routeGeo.getAttribute('lineDistance');
+    let seg = 0, pos = 0.95, segStart = 0, acc = 0;
+    const segLen = (i) => Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    for (let i = 0; i < RP; i++) {
+      while (seg < pts.length - 2 && pos > segStart + segLen(seg)) { segStart += segLen(seg); seg++; }
+      const L = pts.length > 1 ? segLen(seg) : 0, f = L > 0 ? clamp01((pos - segStart) / L) : 0;
+      const a = pts[seg], b = pts[Math.min(seg + 1, pts.length - 1)];
+      const x = lerp(a[0], b[0], f), z = lerp(a[1], b[1], f);
+      rpos.setXYZ(i, x, (inRR(x, z, WALK, 0) ? SIDEWALK_Y : 0.03) + 0.012, z);
+      if (i > 0) acc += Math.hypot(rpos.getX(i) - rpos.getX(i - 1), rpos.getZ(i) - rpos.getZ(i - 1)); ld.setX(i, acc);
+      pos += 0.1;
+    }
+    rpos.needsUpdate = true; ld.needsUpdate = true; route.visible = true;
+  }
+  function rescueUpdate(dt) {
+    rz.t += dt;
+    const next = (st) => { rz.st = st; rz.t = 0; rz.wi = 0; };
+    rz.sp += (rz.tsp - rz.sp) * Math.min(1, dt * 2.5); rz.anim = 0;
+    const bp = bear.g.position, dB = bear.g.visible ? Math.hypot(bp.x - rz.x, bp.z - rz.z) : 99;
+    let flashT = 0;
+    rpts.length = 0;
+    switch (rz.st) {
+      case 'alert':
+        rz.tsp = rz.sp = 0; flashT = 0.35;
+        if (rz.t > 0.6) next('turnA');
+        break;
+      case 'turnA':
+        if (pivot(loopHd(rz.rs, rz.dir), dt)) next('loop');
+        break;
+      case 'loop': {
+        rz.tsp = 2.0;
+        let d = sCross - rz.rs; d -= Math.round(d / walk.total) * walk.total;
+        const st = Math.min(Math.abs(d), rz.sp * dt);
+        rz.rs += rz.dir * st; rz.off += (loopOff(rz.rs) - rz.off) * Math.min(1, dt * 3);
+        const p = walk.at(rz.rs, rz.off); rz.x = p.x; rz.z = p.z; rz.hd = loopHd(rz.rs, rz.dir); rz.anim = rz.sp;
+        rpts.push([rz.x, rz.z]);
+        for (let k = 1; k < 14; k++) { const s2 = rz.rs + rz.dir * Math.min(Math.abs(d), k * 0.4), q = walk.at(s2, loopOff(s2)); rpts.push([q.x, q.z]); if (k * 0.4 >= Math.abs(d)) break; }
+        crossPath(false).forEach((q) => rpts.push([q[0], q[1]]));
+        if (Math.abs(d) < 0.02) { rz.rs = sCross; rz.sp = 0; next('turnB'); }
+        break;
+      }
+      case 'turnB':
+        rz.tsp = rz.sp = 0;
+        if (pivot(-Math.PI / 2, dt)) next('cross');
+        break;
+      case 'cross': {
+        const path = crossPath(false), w = path[rz.wi]; rz.tsp = w[2];
+        if (rz.wi === 1 && rz.z + AZ_HALF < BC.z + WALK.hz + 0.1 && carOnCrossing()) { rz.tsp = 0; rz.sp = Math.min(rz.sp, 0.2); }
+        const d = drive(w[0], w[1], dt);
+        rpts.push([rz.x, rz.z]); for (let i = rz.wi; i < path.length; i++) rpts.push([path[i][0], path[i][1]]);
+        if (d < 0.12) { if (rz.wi < path.length - 1) rz.wi++; else { rz.sp = 0; next('face'); } }
+        flashT = 0.25;
+        break;
+      }
+      case 'face':
+        rz.tsp = rz.sp = 0; flashT = 0.4;
+        if (pivot(Math.atan2(-(bp.z - rz.z), bp.x - rz.x), dt)) next('guard');
+        break;
+      case 'guard': {
+        // stands its ground between the bear and the walker
+        rz.tsp = rz.sp = 0;
+        const S = stage();
+        let mv = 0;
+        if (egg.st === 'approach' || egg.st === 'wait' || egg.st === 'out') {
+          // keeps itself between them (slides on its tracks, still facing the bear)
+          const gx = S.gx - rz.x, gz = S.gz - rz.z, gd = Math.hypot(gx, gz);
+          if (gd > 0.05) { const st = Math.min(gd, dt * 1.0); rz.x += gx / gd * st; rz.z += gz / gd * st; mv = 1.0; }
+        }
+        pivot(Math.atan2(-(bp.z - rz.z), bp.x - rz.x), dt); rz.anim = Math.max(rz.anim, mv);
+        const strong = egg.st === 'rear' || egg.st === 'roar';
+        flashT = strong ? 1 : dB < 8 ? 0.65 : 0.4;
+        rz.push = Math.min(0.4, rz.push + (egg.st === 'roar' ? dt * 0.3 : 0));
+        if (egg.st === 'flee' && dB > 4.5 || egg.st === 'close' || egg.st === 'done') next('turnC');
+        break;
+      }
+      case 'turnC':
+        rz.push = Math.max(0, rz.push - dt * 0.5);
+        if (pivot(Math.atan2(-(LAWN_EDGE_Z - rz.z), CROSS_X - rz.x), dt) && rz.t > 1.2) next('back');
+        break;
+      case 'back': {
+        rz.push = 0;
+        const path = crossPath(true), w = path[rz.wi]; rz.tsp = w[2];
+        if (rz.wi === 1 && rz.z - AZ_HALF > BC.z + ROAD.hz && carOnCrossing()) { rz.tsp = 0; rz.sp = Math.min(rz.sp, 0.2); }
+        const d = drive(w[0], w[1], dt);
+        rpts.push([rz.x, rz.z]); for (let i = rz.wi; i < path.length; i++) rpts.push([path[i][0], path[i][1]]);
+        if (d < 0.1) { if (rz.wi < path.length - 1) rz.wi++; else { rz.sp = 0; next('turnD'); } }
+        break;
+      }
+      case 'turnD':
+        rz.tsp = rz.sp = 0; rz.off = lateral(sCross).off;
+        if (pivot(loopHd(sCross, 1), dt)) { sAuto = sCross; rz.st = 'off'; }
+        break;
+    }
+    rz.flash += (flashT - rz.flash) * Math.min(1, dt * 3);
+    if (rz.st === 'off') rz.flash = 0;
+    const yT = inRR(rz.x, rz.z, WALK, 0) ? SIDEWALK_Y : 0.02;
+    rz.y += (yT - rz.y) * Math.min(1, dt * 10);
+    const px = rz.x + Math.cos(rz.hd) * rz.push, pz = rz.z - Math.sin(rz.hd) * rz.push;
+    auto.root.position.set(px, rz.y, pz); auto.root.rotation.set(0, rz.hd, 0);
+    auto.update(dt, rz.anim / RS, t);
+    if (rpts.length > 1) routeTo(rpts); else route.visible = rz.st === 'off';
+    // strobe: double flash bursts; pulses roll out toward the bear
+    const ph = (t * 2.4) % 1, on = ph < 0.1 || (ph > 0.2 && ph < 0.3);
+    flashMat.opacity = on ? Math.min(1, rz.flash * 1.2) : rz.flash * 0.12;
+    flashLight.intensity = on ? 6 * rz.flash : 0;
+    flashSpr.scale.setScalar(0.45 + 0.25 * rz.flash);
+    const fxp = px + Math.cos(rz.hd) * 0.75, fzp = pz - Math.sin(rz.hd) * 0.75;
+    ripples.forEach((r, i) => {
+      const f = (t * (0.7 + 0.5 * rz.flash) + i / 3) % 1;
+      r.visible = rz.flash > 0.3; r.position.set(fxp, 0.05, fzp); r.rotation.y = rz.hd;
+      r.scale.setScalar(0.35 + 3.0 * f); r.material.opacity = Math.pow(1 - f, 1.4) * 0.85 * clamp01((rz.flash - 0.3) / 0.5);
+    });
+  }
+  function rescueOff() { flashMat.opacity = 0; flashLight.intensity = 0; ripples.forEach((r) => { r.visible = false; }); }
+  rescueOff();
+  // the car on the ring road stops for Auto Zero at the crossing
+  function carShouldYield(m0, m1) {
+    const hx = m1.x - m0.x, hz = m1.z - m0.z, hl = Math.hypot(hx, hz) || 1, ex = CROSS_X - m0.x, ez = (BC.z + WALK.hz + 1.5) - m0.z;
+    carM.ahead = (ex * hx + ez * hz) / hl; carM.side = Math.abs(ex * hz - ez * hx) / hl;
+    let dl = sCross - rz.rs; dl -= Math.round(dl / walk.total) * walk.total;
+    if (!(rz.st === 'loop' && Math.abs(dl) < 1.5 || rz.st === 'turnB' || rz.st === 'cross' && rz.wi < 2 || rz.st === 'back' && rz.wi < 2 || rz.st === 'turnC')) return false;
+    return carM.ahead > 1.9 && carM.ahead < 6.5 && carM.side < 1.4;
+  }
   let readySent = false;
-  function frame(dtIn) {
+  function frame(dtIn, noRender) {
     const dt = Math.min(0.05, dtIn); t += dt;
     if (night !== nightTarget) { night += Math.sign(nightTarget - night) * Math.min(Math.abs(nightTarget - night), dt * 0.9); }
     if (Math.abs(night - nightApplied) > 0.001) applyNight(night);
@@ -1398,32 +1580,40 @@ function shoolRealScene(THREE, canvas, opts) {
     walker.update(dt, walkerSpeed);
     // plaza walker strolls back and forth along the front lawn
     const lx = BC.x - 3.2 + 6.4 * (0.5 + 0.5 * Math.sin(t * 0.07)), ldir = Math.cos(t * 0.07) > 0 ? 0 : Math.PI;
-    if (!egg.wHold) { lawnWalker.g.position.set(lx, 0.02, LAWN_Z); lawnWalker.g.rotation.y = ldir; lawnWalker.update(dt, Math.abs(Math.cos(t * 0.07)) * 0.45); }
+    if (lawnSt.mode === 'free') { lawnWalker.g.position.set(lx, 0.02, LAWN_Z); lawnWalker.g.rotation.y = ldir; lawnWalker.update(dt, Math.abs(Math.cos(t * 0.07)) * 0.45); }
     eggUpdate(dt);
+    lawnUpdate(dt);
     waiter.update(dt, 0);
-    sAuto = (sAuto + dt * va) % walk.total;
-    const pA = walk.at(sAuto, offA), pB = walk.at(sAuto + 0.3, offA);
-    auto.root.position.set(pA.x, SIDEWALK_Y, pA.z);
-    auto.root.rotation.set(0, Math.atan2(-(pB.z - pA.z), pB.x - pA.x), 0);
-    auto.update(dt, va / RS, t);
-    const rpos = routeGeo.getAttribute('position');
-    for (let i = 0; i < RP; i++) { const s2 = sAuto + 0.95 + i * 0.1, q = walk.at(s2, i < 6 ? lerp(offA, lateral(s2).off, i / 6) : lateral(s2).off); rpos.setXYZ(i, q.x, SIDEWALK_Y + 0.012, q.z); }
-    rpos.needsUpdate = true;
-    const ld = routeGeo.getAttribute('lineDistance'); let acc = 0; ld.setX(0, 0);
-    for (let i = 1; i < RP; i++) { acc += Math.hypot(rpos.getX(i) - rpos.getX(i - 1), rpos.getZ(i) - rpos.getZ(i - 1)); ld.setX(i, acc); }
-    ld.needsUpdate = true;
-    // traffic
-    sMover = (sMover + dt * 1.6) % lane.total;
+    if (rz.st !== 'off') rescueUpdate(dt);
+    else {
+      rescueOff(); route.visible = true;
+      sAuto = (sAuto + dt * va) % walk.total;
+      const pA = walk.at(sAuto, offA), pB = walk.at(sAuto + 0.3, offA);
+      auto.root.position.set(pA.x, SIDEWALK_Y, pA.z);
+      auto.root.rotation.set(0, Math.atan2(-(pB.z - pA.z), pB.x - pA.x), 0);
+      auto.update(dt, va / RS, t);
+      const rpos = routeGeo.getAttribute('position');
+      for (let i = 0; i < RP; i++) { const s2 = sAuto + 0.95 + i * 0.1, q = walk.at(s2, i < 6 ? lerp(offA, lateral(s2).off, i / 6) : lateral(s2).off); rpos.setXYZ(i, q.x, SIDEWALK_Y + 0.012, q.z); }
+      rpos.needsUpdate = true;
+      const ld = routeGeo.getAttribute('lineDistance'); let acc = 0; ld.setX(0, 0);
+      for (let i = 1; i < RP; i++) { acc += Math.hypot(rpos.getX(i) - rpos.getX(i - 1), rpos.getZ(i) - rpos.getZ(i - 1)); ld.setX(i, acc); }
+      ld.needsUpdate = true;
+    }
+    // traffic (yields to Auto Zero at the crossing)
+    const m0c = lane.at(lane.total - sMover), m1c = lane.at(lane.total - sMover - 0.3);
+    const yieldNow = carShouldYield(m0c, m1c);
+    carV += ((yieldNow ? 0 : 1.6) - carV) * Math.min(1, dt * (yieldNow ? 5 : 2));
+    sMover = (sMover + dt * carV) % lane.total;
     const m0 = lane.at(lane.total - sMover), m1 = lane.at(lane.total - sMover - 0.3);
     mover.g.position.set(m0.x, ROAD_Y, m0.z); mover.g.rotation.y = Math.atan2(-(m1.z - m0.z), m1.x - m0.x);
-    mover.wheels.forEach((w) => { w.rotation.z -= dt * 1.6 / (0.3 * CAR_S); });
+    mover.wheels.forEach((w) => { w.rotation.z -= dt * carV / (0.3 * CAR_S); });
     // hover pop
     [[zero, 'zero', RSZ], [auto, 'auto', RS]].forEach((p) => { const tgt = p[2] * (hover === p[1] ? 1.08 : 1); const s = p[0].root.scale.x; p[0].root.scale.setScalar(s + (tgt - s) * Math.min(1, dt * 8)); });
     // camera
     const narrow = aspect < 1.05;
     let dist = Math.min(64, Math.max(40, 45 * Math.pow(1.6 / aspect, 0.75)));
     if (narrow) dist = Math.min(dist, 27);
-    const focus = egg.st !== 'idle' && redBox ? (bear.g.visible ? bear.g.position : redBox.position) : (Math.floor(t / 9) % 2) ? auto.root.position : zero.root.position;
+    const focus = egg.st !== 'idle' && redBox ? (bear.g.visible ? (rz.st !== 'off' && rz.st !== 'alert' && rz.st !== 'turnA' ? tmpV.copy(bear.g.position).lerp(auto.root.position, 0.5) : bear.g.position) : rz.st !== 'off' ? auto.root.position : redBox.position) : (Math.floor(t / 9) % 2) ? auto.root.position : zero.root.position;
     camX += ((narrow ? focus.x : 0.3) - camX) * Math.min(1, dt * 1.2);
     camZ += ((narrow ? focus.z - 1.0 : -0.6) - camZ) * Math.min(1, dt * 1.2);
     camAz += ((0.14 * Math.sin(t * 0.09) + par.x * 0.1) - camAz) * Math.min(1, dt * 1.5);
@@ -1431,6 +1621,7 @@ function shoolRealScene(THREE, canvas, opts) {
     look.set(camX, 1.0, camZ);
     camera.position.set(look.x + Math.sin(camAz) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, look.z + Math.cos(camAz) * Math.cos(el) * dist);
     camera.lookAt(look);
+    if (noRender) return;
     renderer.render(scene, camera);
     placeLabel(labels.zero, zero.root, 1.25);
     placeLabel(labels.auto, auto.root, 0.68);
@@ -1440,11 +1631,12 @@ function shoolRealScene(THREE, canvas, opts) {
   if (opts.manual) frame(0.016); else loop();
 
   return {
-    step: (dt) => frame(dt),
+    step: (dt, noRender) => frame(dt, noRender),
     setNight(b) { nightTarget = b ? 1 : 0; },
     isNight: () => nightTarget === 1,
     easterEgg: () => startEgg(),
     eggState: () => egg.st,
+    rescueState: () => rz.st,
     dispose() {
       cancelAnimationFrame(raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', resize); if (io) io.disconnect();
       canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('click', onClick);
