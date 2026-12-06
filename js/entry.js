@@ -1,4 +1,4 @@
-// shoolrobotics.com entry page: starts the 3D island, the robot name tags and the day/night toggle.
+// shoolrobotics.com entry page: starts the 3D island, the name tags and the day/night toggle.
 (function () {
   var canvas = document.getElementById('island');
   var poster = document.getElementById('islandPoster');
