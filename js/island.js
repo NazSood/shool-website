@@ -305,14 +305,16 @@ function shoolRobots(THREE) {
       mesh(new THREE.SphereGeometry(0.006, 8, 6), M.blackGloss, Math.cos(a) * 0.045 - 0.01, 0.045, Math.sin(a) * 0.045, head);
     }
     let dist = 0;
-    return {
-      root, head,
+    const api = {
+      root, head, aim: null,   // aim: { yaw, tilt } in body space turns the camera toward a target; null = slow patrol sweep
       update(dt, speed, t) {
         dist += speed * dt; tr.forEach((x) => x.update(dist));
-        ptz.rotation.y = 0.65 * Math.sin(t * 0.45);
-        head.rotation.z = 0.08 * Math.sin(t * 0.31);
+        const k = Math.min(1, dt * (api.aim ? 6 : 1.5));
+        ptz.rotation.y += ((api.aim ? api.aim.yaw : 0.65 * Math.sin(t * 0.45)) - ptz.rotation.y) * k;
+        head.rotation.z += ((api.aim ? api.aim.tilt : 0.08 * Math.sin(t * 0.31)) - head.rotation.z) * k;
       }
     };
+    return api;
   }
 
   return { makeAutoZero, makeShoolZero, materials: M };
@@ -424,7 +426,9 @@ function shoolRealScene(THREE, canvas, opts) {
   const TC = { x: -6.6, z: 0.9, rx: 3.9, rz: 3.3 }; // Shool-ZERO trail ellipse
   const SIDEWALK_Y = 0.15, ROAD_Y = 0.02;
   const CC = { x: -5.6, z: 7.4, hx: 2.7, hz: 1.65 };   // fenced compound on the remote side
-  const ZEBRA_X = BC.x + 0.8;                         // zebra crossing on the front straight (clear of the parked sedan)
+  const ZEBRA_X = BC.x + 0.8;
+  // footprints of fixed things (for the test checker): r = at ground level, rc/hc = canopy radius and its lowest height
+  const solids = [];                         // zebra crossing on the front straight (clear of the parked sedan)
   const sdBox = (x, z, hx, hz) => { const dx = Math.abs(x) - hx, dz = Math.abs(z) - hz; return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0); };
   const inCompound = (x, z, pad) => sdBox(x - CC.x, z - CC.z, CC.hx, CC.hz) < (pad || 0);
 
@@ -643,7 +647,7 @@ function shoolRealScene(THREE, canvas, opts) {
       t2.copy(base).multiplyScalar(0.85 + 0.3 * rnd()); cols.push(t2.r, t2.g, t2.b);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
-    const m = add(g, rockMat, x, H(x, z) + s * (sy || 0.5) * 0.12, z);
+    const m = add(g, rockMat, x, H(x, z) + s * (sy || 0.5) * 0.12, z); solids.push({ kind: 'rock', x, z, r: 1.2 * s });
     m.scale.set(s, s * (sy || 0.55), s * (0.8 + rnd() * 0.4)); m.rotation.y = rnd() * 6.3;
     disposables.push(g); return m;
   }
@@ -651,6 +655,7 @@ function shoolRealScene(THREE, canvas, opts) {
   const trunkMat = std({ color: 0x5a4636, roughness: 0.95, map: barkTex });
   function pine(x, z, s) {
     const g = new THREE.Group(); g.position.set(x, H(x, z) - 0.05, z); g.scale.setScalar(s); g.rotation.y = rnd() * 6.3; world.add(g);
+    solids.push({ kind: 'pine', x, z, r: 0.1 * s, rc: 0.85 * s, hc: 0.4 * s });
     add(new THREE.CylinderGeometry(0.05, 0.1, 1.4, 7), trunkMat, 0, 0.7, 0, g);
     const tiers = 7;
     for (let i = 0; i < tiers; i++) {
@@ -667,21 +672,31 @@ function shoolRealScene(THREE, canvas, opts) {
     const g = new THREE.IcosahedronGeometry(0.5, 1), p = g.attributes.position, ox = rnd() * 40;
     for (let i = 0; i < p.count; i++) { const d = 1 + 0.35 * fbm(p.getX(i) * 3 + ox, p.getZ(i) * 3 + p.getY(i) * 2, 2); p.setXYZ(i, p.getX(i) * d, p.getY(i) * d * 0.7, p.getZ(i) * d); }
     g.computeVertexNormals(); disposables.push(g);
-    const m = add(g, bushMat, x, H(x, z) + 0.15 * s, z); m.scale.setScalar(s); return m;
+    const m = add(g, bushMat, x, H(x, z) + 0.15 * s, z); m.scale.setScalar(s); solids.push({ kind: 'bush', x, z, r: 0.6 * s }); return m;
   }
   const okRemote = (x, z, clear) => x < -1.6 && Math.hypot(x, z) < R - 0.7 && trailDist(x, z) > (clear || 1.5) && !(z < -5.0 && z > -6.9 && x > -11.5) && !inCompound(x, z, 1.1);
   let placed = 0;
   for (let i = 0; i < 400 && placed < 16; i++) { const x = -R + rnd() * R, z = -R + 2 * R * rnd(); if (okRemote(x, z, 1.7)) { rock(x, z, 0.15 + rnd() * 0.32); placed++; } }
-  [[-2.9, -2.6, 0.8], [-10.4, -2.4, 1.1], [-2.4, 4.6, 0.55], [-11.0, 3.6, 0.85]].forEach((r) => rock(r[0], r[1], r[2], 0.62));
+  [[-1.97, -3.48, 0.8], [-11.35, -3.23, 1.1], [-2.7, 4.75, 0.55], [-11.75, 4.0, 0.55]].forEach((r) => rock(r[0], r[1], r[2], 0.62));
   placed = 0;
   for (let i = 0; i < 600 && placed < (small ? 18 : 26); i++) {
     const x = -R + rnd() * R, z = -R + 2 * R * rnd();
     const inLoop = Math.hypot((x - TC.x) / TC.rx, (z - TC.z) / TC.rz) < 1.0;
     const backBias = z < TC.z - 2.2 || x < -10.6;
-    if (okRemote(x, z, 1.9) && backBias && !inLoop) { pine(x, z, 0.85 + rnd() * 0.6); placed++; }
+    if (okRemote(x, z, 1.9) && backBias && !inLoop) { const sc = 0.85 + rnd() * 0.6, g = pine(x, z, sc); if (trailDist(x, z) < 1.15 + 0.85 * sc) { g.visible = false; solids.pop(); } placed++; }
+  }
+  // the bear's way out of the compound (easter egg) stays clear of bushes
+  const bearLane = [[CC.x + 0.1, CC.z + 1.6], [CC.x + 0.1, CC.z + 2.7], [-1.5, 9.8], [2.4, 9.3]];
+  function nearBearLane(x, z) {
+    for (let i = 0; i < bearLane.length - 1; i++) {
+      const a = bearLane[i], b = bearLane[i + 1], vx = b[0] - a[0], vz = b[1] - a[1], L2 = vx * vx + vz * vz;
+      const k = clamp01(((x - a[0]) * vx + (z - a[1]) * vz) / L2);
+      if (Math.hypot(x - a[0] - vx * k, z - a[1] - vz * k) < 1.45) return true;
+    }
+    return false;
   }
   placed = 0;
-  for (let i = 0; i < 400 && placed < 30; i++) { const x = -R + rnd() * R, z = -R + 2 * R * rnd(); if (okRemote(x, z, 1.3)) { bush(x, z, 0.3 + rnd() * 0.45); placed++; } }
+  for (let i = 0; i < 400 && placed < 30; i++) { const x = -R + rnd() * R, z = -R + 2 * R * rnd(); if (okRemote(x, z, 1.3)) { const sc = 0.3 + rnd() * 0.45, m = bush(x, z, sc); if (trailDist(x, z) < 1.15 + 0.6 * sc || nearBearLane(x, z)) { m.visible = false; solids.pop(); } placed++; } }
   // dry grass tufts (instanced)
   (function tufts() {
     const g = new THREE.ConeGeometry(0.022, 0.26, 3); g.translate(0, 0.13, 0); disposables.push(g);
@@ -780,11 +795,29 @@ function shoolRealScene(THREE, canvas, opts) {
           add(new THREE.BoxGeometry(0.03, 0.16, 0.03), darkMetal, -sd * DW * 0.9, DH * 0.5, 0.03, piv);
           leaves.push({ piv, sd });
         });
+        if (door.stencil) {
+          // white stencil across both leaves, two lines ("DO NOT" / "OPEN"); the seam between the doors splits it like a real container
+          const TW = 1024, TH = 640;
+          const st = tex(TW, TH, (c, w, h) => {
+            c.clearRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.font = '900 250px "Arial Black", "Segoe UI", Arial, sans-serif';
+            door.stencil.forEach((line, i) => { const fit = Math.min(1, (w - 70) / c.measureText(line).width); c.save(); c.translate(w / 2, h * (0.28 + i * 0.46)); c.scale(fit, 1); c.fillText(line, 0, 0); c.restore(); });
+            c.globalCompositeOperation = 'destination-out';
+            for (let i = 0; i < 260; i++) { c.fillStyle = 'rgba(0,0,0,' + (0.2 + rnd() * 0.5) + ')'; c.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 3, 2 + rnd() * 3); }
+          });
+          const PW = DW - 0.03, PH = 2 * PW * TH / TW;
+          leaves.forEach((lf) => {
+            const half = lf.sd < 0 ? 0 : 0.5, tx = st.clone(); tx.needsUpdate = true; tx.repeat.set(0.5, 1); tx.offset.set(half, 0); disposables.push(tx);
+            const sm = std({ map: tx, emissiveMap: tx, color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.16, roughness: 0.85, transparent: true, alphaTest: 0.3, depthWrite: false });
+            const pl = add(new THREE.PlaneGeometry(PW, PH), sm, -lf.sd * (DW / 2 - 0.0), DH * 0.6, 0.0165, lf.piv, false, false);
+            pl.renderOrder = 2;
+          });
+        }
         g.userData.doors = leaves; g.userData.door = { x: cx + dx, z: cz + zf };
       }
       return g;
     }
-    redBox = container(CC.x - 1.15, CC.z - 0.7, 0.0, 0x8b3a24, 2.8, { x: 0.5 });
+    redBox = container(CC.x - 1.15, CC.z - 0.7, 0.0, 0x8b3a24, 2.8, { x: 0.5, stencil: ['DO NOT', 'OPEN'] });
     container(CC.x + 1.5, CC.z - 0.7, 0.0, 0x55626e, 2.2);
     // lattice comms mast with dish, antennas and a red beacon
     const mx = CC.x - 2.1, mz = CC.z + 0.85, MH = 6.4, b0 = 0.42, b1 = 0.14;
@@ -899,6 +932,7 @@ function shoolRealScene(THREE, canvas, opts) {
   const lampGlow = new THREE.MeshStandardMaterial({ color: 0xfff1cf, emissive: 0xffd89a, emissiveIntensity: 1.2 }); disposables.push(lampGlow); nightOn(lampGlow, 'emissiveIntensity', 0.6, 6);
   function lamp(x, z, ang) {
     const g = new THREE.Group(); g.position.set(x, 0.1, z); g.rotation.y = ang; world.add(g);
+    solids.push({ kind: 'lamp', x, z, r: 0.08, rc: 0.75, hc: 2.95 });
     add(new THREE.CylinderGeometry(0.05, 0.07, 3.2, 10), lampMat, 0, 1.6, 0, g);
     add(new THREE.BoxGeometry(0.7, 0.05, 0.06), lampMat, 0.33, 3.15, 0, g);
     add(new THREE.BoxGeometry(0.34, 0.08, 0.2), lampMat, 0.62, 3.1, 0, g);
@@ -914,6 +948,7 @@ function shoolRealScene(THREE, canvas, opts) {
   const leafCols = [0x9a5a26, 0xa8782e, 0x5e6b2e, 0x8c4524, 0x76762f];
   function tree(x, z, s) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = rnd() * 6.3; world.add(g);
+    solids.push({ kind: 'tree', x, z, r: 0.13 * s, rc: 1.0 * s, hc: 1.1 * s });
     add(new THREE.CylinderGeometry(0.07, 0.12, 1.6, 8), trunkMat, 0, 0.8, 0, g);
     const lm = std({ color: leafCols[Math.floor(rnd() * leafCols.length)], roughness: 0.95, flatShading: true });
     for (let i = 0; i < 11; i++) {
@@ -923,14 +958,16 @@ function shoolRealScene(THREE, canvas, opts) {
       add(fg, lm, (rnd() - 0.5) * 1.0, 1.6 + rnd() * 0.95, (rnd() - 0.5) * 1.0, g);
     }
   }
-  [[1.6, 8.2, 0.85], [10.4, 7.0, 0.8], [0.9, -6.6, 0.9], [11.2, -5.4, 0.75], [3.4, 10.4, 0.7]].forEach((t) => { if (!inRR(t[0], t[1], ROAD, 0.3)) tree(t[0], t[1], t[2]); });
+  [[2.2, -9.6, 0.85], [10.4, 7.0, 0.8], [0.9, -6.6, 0.9], [11.2, -5.4, 0.75], [4.6, 10.9, 0.7]].forEach((t) => { if (!inRR(t[0], t[1], ROAD, 0.3)) tree(t[0], t[1], t[2]); });
   (function plaza() {
     const benchMat = std({ color: 0x6b4a32, roughness: 0.8 }), metal = std({ color: 0x2f3236, roughness: 0.5, metalness: 0.6 });
-    const g = new THREE.Group(); g.position.set(6.3, 0.02, 9.0); g.rotation.y = 0.0; world.add(g);
+    const g = new THREE.Group(); g.position.set(6.3, 0.02, 9.35); g.rotation.y = 0.0; world.add(g);
     add(new THREE.BoxGeometry(1.3, 0.06, 0.38), benchMat, 0, 0.42, 0, g); add(new THREE.BoxGeometry(1.3, 0.3, 0.05), benchMat, 0, 0.62, -0.18, g);
     [-0.55, 0.55].forEach((x) => add(new THREE.BoxGeometry(0.06, 0.42, 0.38), metal, x, 0.21, 0, g));
     const hyd = std({ color: 0xb5372a, roughness: 0.5, metalness: 0.2 });
     add(new THREE.CylinderGeometry(0.1, 0.12, 0.45, 12), hyd, 9.0, 0.25, 8.2); add(new THREE.SphereGeometry(0.1, 12, 8), hyd, 9.0, 0.48, 8.2);
+    [-0.45, 0, 0.45].forEach((dx) => solids.push({ kind: 'bench', x: 6.3 + dx, z: 9.35, r: 0.24 }));
+    solids.push({ kind: 'hydrant', x: 9.0, z: 8.2, r: 0.13 });
   })();
   nightLight(world, 0xffd9a0, BC.x, 2.6, BC.z + WALK.hz + 1.2, 1.6, 9);
   nightLight(world, 0xffd9a0, BC.x, 2.6, BC.z - WALK.hz - 1.2, 1.4, 9);
@@ -1021,11 +1058,12 @@ function shoolRealScene(THREE, canvas, opts) {
   sedan.g.position.set(sp.x, ROAD_Y + 0.06, sp.z); sedan.g.rotation.y = Math.atan2(-sp.tz, sp.tx); sedan.g.rotateX(0.045);
   // parked cars along the back curb
   const parked = [[0x8c1d1d, 0.0], [0x2e3b4a, 0.0]];
-  const backS = nearestS(rrWalker(WALK.hx + 0.55, WALK.hz + 0.55, WALK.r + 0.55), BC.x - 1.4, BC.z - WALK.hz - 0.55);
-  const backW = rrWalker(WALK.hx + 0.55, WALK.hz + 0.55, WALK.r + 0.55);
-  parked.forEach((c, i) => { const p = backW.at(backS + i * 2.9); const cc = car(c[0]); cc.g.position.set(p.x, ROAD_Y, p.z); cc.g.rotation.y = Math.atan2(-p.tz, p.tx); });
+  const backS = nearestS(rrWalker(WALK.hx + 0.42, WALK.hz + 0.42, WALK.r + 0.42), BC.x - 1.4, BC.z - WALK.hz - 0.42);
+  const backW = rrWalker(WALK.hx + 0.42, WALK.hz + 0.42, WALK.r + 0.42);
+  const parkedCars = [];
+  parked.forEach((c, i) => { const p = backW.at(backS + i * 2.9); const cc = car(c[0]); cc.g.position.set(p.x, ROAD_Y, p.z); cc.g.rotation.y = Math.atan2(-p.tz, p.tx); parkedCars.push(cc); });
   // a car driving around the ring road (outer lane)
-  const lane = rrWalker(WALK.hx + 1.5, WALK.hz + 1.5, WALK.r + 1.5);
+  const lane = rrWalker(WALK.hx + 1.6, WALK.hz + 1.6, WALK.r + 1.6);
   const mover = car(0x46586a, { lights: true });
   // traffic cone on the sidewalk (right side)
   const coneS = nearestS(walk, BC.x + WALK.hx - SW / 2, BC.z - 0.4);
@@ -1035,8 +1073,9 @@ function shoolRealScene(THREE, canvas, opts) {
   add(new THREE.BoxGeometry(0.42, 0.04, 0.42), coneMat, cp.x, SIDEWALK_Y + 0.02, cp.z);
   add(new THREE.ConeGeometry(0.15, 0.62, 20), coneMat, cp.x, SIDEWALK_Y + 0.34, cp.z);
   add(new THREE.CylinderGeometry(0.075, 0.1, 0.12, 20), stripe, cp.x, SIDEWALK_Y + 0.36, cp.z, world, false);
+  solids.push({ kind: 'cone', x: cp.x, z: cp.z, r: 0.24 });
   // a person standing on the back sidewalk, on Auto Zero's line, looking at a phone
-  const standS = nearestS(walk, BC.x + 0.7, BC.z - WALK.hz);
+  const standS = nearestS(walk, BC.x + 0.25, BC.z - WALK.hz);
   const stP = walk.at(standS, SIDE + 0.05);
   const stander = person({ phone: true, shirt: 0xa33b2f });
   stander.g.position.set(stP.x, SIDEWALK_Y, stP.z); stander.g.rotation.y = Math.atan2(stP.nz, -stP.nx) + 0.6;
@@ -1044,13 +1083,14 @@ function shoolRealScene(THREE, canvas, opts) {
   const scootS = nearestS(walk, BC.x - WALK.hx, BC.z + 0.6);
   const scP = walk.at(scootS, SIDE + 0.12);
   scooter(scP.x, scP.z, Math.atan2(-scP.tz, scP.tx) + 0.25);
+  { const a = Math.atan2(-scP.tz, scP.tx) + 0.25; [-0.25, 0.25].forEach((d) => solids.push({ kind: 'scooter', x: scP.x + Math.cos(a) * d, z: scP.z - Math.sin(a) * d, r: 0.2 })); }
   // a pedestrian strolling along the sidewalk (same direction, slower than the robot)
   const walker = person({ shirt: 0x2f5d8a });
   let sWalker = nearestS(walk, BC.x - WALK.hx, BC.z - 1.2), walkerSpeed = 0.42;
   // people on the plaza and at the crossing (scenery)
   const lawnWalker = person({ shirt: 0xd1a23a });
   const waiter = person({ shirt: 0x3d6b45 });
-  waiter.g.position.set(ZEBRA_X - 1.15, 0.02, BC.z + ROAD.hz + 0.5); waiter.g.rotation.y = Math.PI / 2;
+  waiter.g.position.set(ZEBRA_X - 1.35, 0.02, BC.z + ROAD.hz + 0.5); waiter.g.rotation.y = Math.PI / 2;
 
   // ---------------- easter egg: a brown bear that lives in the red container
   const furTex = tex(128, 128, (c, w, h) => {
@@ -1136,13 +1176,14 @@ function shoolRealScene(THREE, canvas, opts) {
   nightLight(auto.root, 0xdfe9ff, 0.5, 0.3, 0, 1.4, 5);
   lightPool(auto.root, 0.75, 0.004, 0, 0.32, 0.7, 1.7);
   nightOn(bots.materials.ptzLed, 'emissiveIntensity', 1.4, 7);
+  let zeroSpot = null, zeroBeamMat = null;
   (function ptzBeam() {
-    const spot = new THREE.SpotLight(0xfff1dc, 0, 7, 0.42, 0.55, 1.5);
+    const spot = new THREE.SpotLight(0xfff1dc, 0, 7, 0.42, 0.55, 1.5); zeroSpot = spot;
     spot.position.set(0.07, 0, 0); zero.head.add(spot);
     const tgt = new THREE.Object3D(); tgt.position.set(1.2, -0.45, 0); zero.head.add(tgt); spot.target = tgt;
     nightOn(spot, 'intensity', 0, 4.5);
     const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff0d4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    disposables.push(beamMat); nightOn(beamMat, 'opacity', 0, 0.09);
+    disposables.push(beamMat); nightOn(beamMat, 'opacity', 0, 0.09); zeroBeamMat = beamMat;
     const bg = new THREE.ConeGeometry(0.32, 1.25, 24, 1, true); bg.rotateZ(Math.PI / 2); bg.translate(0.7, 0, 0); disposables.push(bg);
     const beam = new THREE.Mesh(bg, beamMat); beam.rotation.z = -0.35; beam.position.set(0.06, 0, 0); beam.renderOrder = 3; zero.head.add(beam);
   })();
@@ -1156,18 +1197,25 @@ function shoolRealScene(THREE, canvas, opts) {
   const obstacles = [
     { s: sedanS, half: 1.45, ramp: 1.6, pass: -0.45 },
     { s: coneS, half: 0.3, ramp: 1.4, pass: -0.55 },
-    { s: standS, half: 0.3, ramp: 1.4, pass: -0.5 },
-    { s: scootS, half: 0.5, ramp: 1.4, pass: -0.5 }
+    { s: standS, half: 0.45, ramp: 1.4, pass: -0.5 },
+    { s: scootS, half: 0.55, ramp: 1.4, pass: -0.62 }
   ];
-  function lateral(s) {
+  function lateral(s, extra) {
     let off = SIDE, slow = 0;
     obstacles.forEach((o) => {
-      let d = s - o.s; d -= Math.round(d / walk.total) * walk.total; const a = Math.abs(d);
-      const w = a < o.half ? 1 : a < o.half + o.ramp ? 0.5 * (1 + Math.cos(Math.PI * (a - o.half) / o.ramp)) : 0;
+      let d = s - o.s; d -= Math.round(d / walk.total) * walk.total; const a = Math.abs(d), half = o.half + (extra || 0);
+      const w = a < half ? 1 : a < half + o.ramp ? 0.5 * (1 + Math.cos(Math.PI * (a - half) / o.ramp)) : 0;
       if (w > 0) { off = lerp(off, o.pass, w); slow = Math.max(slow, w); }
     });
     return { off, slow };
   }
+  // overtaking state for Auto-Zero and the sidewalk walker
+  const pass = { on: false, want: 0, k: 0, az: 0 };
+  let wDir = 1;
+  const wEsc = { on: false, dir: 1 };
+  // is a person at sidewalk position s right beside a parked thing? (only there can't they step to the outside)
+  function coreAt(s, pad) { for (const o of obstacles) { if (Math.abs(wrapS(s - o.s)) < o.half + pad) return true; } return false; }
+  function clearAhead(sw) { for (let d = -0.6; d <= 2.0; d += 0.2) if (coreAt(sw + d, 0.35)) return false; return true; }
   // planned-route overlay (subtle)
   const RP = 36, routeGeo = new THREE.BufferGeometry();
   routeGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(RP * 3), 3));
@@ -1243,40 +1291,74 @@ function shoolRealScene(THREE, canvas, opts) {
   }
 
   // ---------------- easter egg: click the red container.
-  // A bear comes out and goes for the walker on the lawn; Auto Zero drives over, stands between them,
-  // flashes its light and sends warning pulses until the bear backs off and runs home.
+  // A bear comes out. Each time one of two rescues plays (picked at random, rarely the same twice running):
+  //  'auto': the bear goes for the person waiting at the crossing (green); Auto-Zero drives over and stands between them.
+  //  'zero': the bear goes for the walker on the lawn (yellow); Shool-ZERO comes down from its trail and blocks it.
+  // The rescuer flashes its lights and sends warning pulses until the bear backs off and runs home. Nobody gets hurt.
   const EGG_D = redBox ? redBox.userData.door : { x: 0, z: 0 };
   const easeIO = (k) => { k = clamp01(k); return k * k * (3 - 2 * k); };
   const wrapA = (a) => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
+  const wrapS = (d) => d - Math.round(d / walk.total) * walk.total;
+  const WAIT_PT = { x: waiter.g.position.x, z: waiter.g.position.z, ry: waiter.g.rotation.y };
+  const GATE = [[EGG_D.x, EGG_D.z + 0.9, 0.9], [CC.x + 0.1, CC.z + 1.6, 1.1], [CC.x + 0.1, CC.z + 2.7, 1.6]];
+  const HOME_TAIL = [[CC.x + 0.1, CC.z + 2.7, 1.6], [CC.x + 0.1, CC.z + 1.6, 1.0], [EGG_D.x, EGG_D.z + 0.9, 0.8], [EGG_D.x, EGG_D.z - 1.7, 0.8]];
+  const SCN = {
+    auto: { G: [WAIT_PT.x - 1.75, 7.55] },
+    zero: { G: [2.4, 9.4] }
+  };
+  SCN.auto.S = [SCN.auto.G[0] - 0.81 - 0.38 - 1.3, 7.6];
+  SCN.zero.S = [SCN.zero.G[0] - 1.09 - 0.55 - 1.3, SCN.zero.G[1]];
+  SCN.auto.out = GATE.concat([[-1.5, 9.8, 2.3], [2.4, 9.3, 2.2], [SCN.auto.S[0], SCN.auto.S[1], 1.6]]);
+  SCN.auto.home = [[2.4, 9.3, 2.7], [-1.5, 9.8, 2.5]].concat(HOME_TAIL);
+  SCN.zero.out = GATE.concat([[-1.5, 9.8, 1.5], [SCN.zero.S[0], SCN.zero.S[1], 1.2]]);
+  SCN.zero.home = HOME_TAIL.slice();
+  const egg = { st: 'idle', t: 0, x: 0, z: 0, hd: 0, sp: 0, tsp: 0, wi: 0, door: 0, sc: 'auto', last: null };
+  const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+  // people on the lawn: the yellow walker strolls (free) unless the egg moves them; the green one waits at the crossing
+  const yel = { mode: 'free', t: 0 }, grn = { mode: 'idle', t: 0 };
   const LAWN_Z = BC.z + ROAD.hz + 1.7;
-  const egg = { st: 'idle', t: 0, x: 0, z: 0, hd: 0, sp: 0, tsp: 0, wi: 0, door: 0 };
-  const OUT = [[EGG_D.x, EGG_D.z + 0.9, 0.9], [CC.x + 0.1, CC.z + 1.6, 1.1], [CC.x + 0.1, CC.z + 2.7, 1.6], [-1.5, 9.8, 2.3], [2.4, 9.3, 2.4], [3.0, LAWN_Z + 0.05, 2.2]];
-  const HOME = [[2.4, 9.3, 2.7], [-1.5, 9.8, 2.5], [CC.x + 0.1, CC.z + 2.7, 1.6], [CC.x + 0.1, CC.z + 1.6, 1.0], [EGG_D.x, EGG_D.z + 0.9, 0.8], [EGG_D.x, EGG_D.z - 1.7, 0.8]];
-  const lawnSt = { mode: 'free', t: 0 };
-  // Auto Zero's rescue run: along the sidewalk to the zebra crossing, across, then between the bear and the walker
-  const AZ_HALF = 0.85, CROSS_X = ZEBRA_X, SW_EDGE_Z = BC.z + WALK.hz - AZ_HALF, LAWN_EDGE_Z = BC.z + ROAD.hz + 0.12 + AZ_HALF;  // waits fully off the road
-  const sCross = nearestS(walk, CROSS_X, BC.z + WALK.hz);
-  const rz = { st: 'off', t: 0, x: 0, z: 0, y: SIDEWALK_Y, hd: 0, sp: 0, tsp: 0, rs: 0, dir: 1, off: SIDE, wi: 0, flash: 0, push: 0, anim: 0 };
-  let carV = 1.6;
-  const carM = { ahead: 99, side: 99 };
-  const carOnCrossing = () => carM.side < 1.4 && carM.ahead > -2.3 && carM.ahead < 1.9;
-  const tmpV = new THREE.Vector3();
-  // warning light on Auto Zero's nose (strobe glow + point light) and orange pulses on the ground
+  let lawnPhase = 0;
+  const LAWN_X0 = BC.x - 2.95, LAWN_W = 4.9;   // stroll range on the front lawn (clear of the hydrant and the lamp)
+  const lawnX = (tt) => LAWN_X0 + LAWN_W * (0.5 + 0.5 * Math.sin(tt * 0.07 + lawnPhase));
+  function lawnResync(x) {
+    const v = Math.max(-1, Math.min(1, (x - LAWN_X0) / LAWN_W * 2 - 1)), a = Math.asin(v);
+    lawnPhase = (x > LAWN_X0 + LAWN_W / 2 ? Math.PI - a : a) - t * 0.07;
+  }
+  // ---- warning lights: a strobe glow on each rescuer and orange pulses on the ground
   const flashTex = tex(64, 64, (c, w, h) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, 'rgba(255,244,222,0.9)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-  const flashMat = new THREE.SpriteMaterial({ map: flashTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); disposables.push(flashMat);
-  const flashSpr = new THREE.Sprite(flashMat); flashSpr.position.set(0.31, 0.27, 0); flashSpr.scale.set(0.5, 0.5, 1); flashSpr.renderOrder = 5; auto.root.add(flashSpr);
-  const flashLight = new THREE.PointLight(0xfff2dc, 0, 7, 1.6); flashLight.position.set(0.33, 0.27, 0); auto.root.add(flashLight);
+  function flashSprite(parent, x, y, z, s) {
+    const m = new THREE.SpriteMaterial({ map: flashTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); disposables.push(m);
+    const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s, s, 1); sp.renderOrder = 5; parent.add(sp); return sp;
+  }
+  const azFlash = flashSprite(auto.root, 0.31, 0.27, 0, 0.5);
+  const azLight = new THREE.PointLight(0xfff2dc, 0, 7, 1.6); azLight.position.set(0.33, 0.27, 0); auto.root.add(azLight);
+  const szFlash = flashSprite(zero.head, 0.08, 0.002, 0, 0.22);
   const ripples = [];
   for (let i = 0; i < 3; i++) {
     const m = new THREE.MeshBasicMaterial({ color: 0xff7a2f, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); disposables.push(m);
     const gg = new THREE.RingGeometry(0.84, 1.0, 40, 1, -0.75, 1.5); gg.rotateX(-Math.PI / 2); disposables.push(gg);
     const r = new THREE.Mesh(gg, m); r.renderOrder = 4; r.visible = false; world.add(r); ripples.push(r);
   }
+  const strobeOn = () => { const ph = (t * 2.4) % 1; return ph < 0.1 || (ph > 0.2 && ph < 0.3); };
+  function pulses(x, z, hd, level, front) {
+    const fx = x + Math.cos(hd) * front, fz = z - Math.sin(hd) * front;
+    ripples.forEach((r, i) => {
+      const f = (t * (0.7 + 0.5 * level) + i / 3) % 1;
+      r.visible = level > 0.3; r.position.set(fx, H(fx, fz) + 0.05, fz); r.rotation.y = hd;
+      r.scale.setScalar(0.35 + 3.0 * f); r.material.opacity = Math.pow(1 - f, 1.4) * 0.85 * clamp01((level - 0.3) / 0.5);
+    });
+  }
+  // ---- the bear
   function startEgg() {
     if (egg.st !== 'idle' || !redBox) return;
-    egg.st = 'open'; egg.t = 0; egg.x = EGG_D.x; egg.z = EGG_D.z - 1.4; egg.hd = -Math.PI / 2; egg.sp = 0; egg.tsp = 0; egg.wi = 0;
+    let sc = Math.random() < 0.5 ? 'auto' : 'zero';
+    if (sc === egg.last && Math.random() < 0.6) sc = sc === 'auto' ? 'zero' : 'auto';
+    egg.sc = egg.last = sc;
+    egg.st = 'open'; egg.t = 0; egg.x = EGG_D.x; egg.z = EGG_D.z - 0.78; egg.hd = -Math.PI / 2; egg.sp = 0; egg.tsp = 0; egg.wi = 0;
     Object.assign(bear.pose, { rear: 0, headP: 0, headY: 0, jaw: 0, reach: 0, full: 0 });
-    lawnSt.mode = 'shift'; lawnSt.t = 0;
+    yel.t = 0;
+    if (sc === 'auto') yel.mode = 'hurry';
+    else { szStart(); yel.mode = 'retreat'; }
   }
   function steer(tx, tz, sp, dt, turnOnly) {
     const dx = tx - egg.x, dz = tz - egg.z, d = Math.hypot(dx, dz);
@@ -1285,45 +1367,37 @@ function shoolRealScene(THREE, canvas, opts) {
     const st = Math.min(d, sp * dt); if (d > 1e-3) { egg.x += dx / d * st; egg.z += dz / d * st; }
     return d - st;
   }
-  function stage() {
-    const wx = lawnWalker.g.position.x, sx = Math.max(3.0, wx - 4.0);
-    return { sx, sz: LAWN_Z + 0.05, gx: Math.min(sx + 2.65, wx - 0.95), gz: LAWN_Z - 0.2 };
-  }
-  // ---- the bear
+  const rescuerOf = () => egg.sc === 'auto' ? auto.root : zero.root;
+  const rescuerGuarding = () => egg.sc === 'auto' ? rz.st === 'guard' : sz.st === 'guard';
+  const targetOf = () => egg.sc === 'auto' ? waiter.g : lawnWalker.g;
   function eggUpdate(dt) {
     if (egg.st === 'idle') return;
     egg.t += dt;
-    const P = bear.pose, wp = lawnWalker.g.position;
-    const dW = Math.hypot(wp.x - egg.x, wp.z - egg.z);
+    const P = bear.pose, tg = targetOf().position, sc = SCN[egg.sc];
     const next = (st) => { egg.st = st; egg.t = 0; };
     egg.sp += (egg.tsp - egg.sp) * Math.min(1, dt * 2.2);
-    const S = stage();
     switch (egg.st) {
       case 'open':
         egg.door = egg.t < 0.5 ? 0.06 * Math.abs(Math.sin(egg.t * 36)) : 1.85 * easeIO((egg.t - 0.5) / 0.8);
-        if (egg.t > 0.8) { bear.g.visible = true; if (rz.st === 'off') rescueStart(); }
+        if (egg.t > 0.8) { bear.g.visible = true; if (egg.sc === 'auto' && rz.st === 'off') rescueStart(); }
         if (egg.t > 1.3) { egg.wi = 0; next('out'); }
         break;
       case 'out': {
-        if (egg.wi >= OUT.length) egg.wi = OUT.length - 1;
-        const w = OUT[egg.wi]; egg.tsp = w[2];
-        if (steer(w[0], w[1], egg.sp, dt) < 0.12) egg.wi++;
-        if (egg.wi >= OUT.length) next('approach');
+        const path = sc.out; if (egg.wi >= path.length) egg.wi = path.length - 1;
+        const w = path[egg.wi]; egg.tsp = w[2];
+        if (steer(w[0], w[1], egg.sp, dt) < 0.1) egg.wi++;
+        if (egg.wi >= path.length) { egg.tsp = egg.sp = 0; next(rescuerGuarding() ? 'rear' : 'wait'); }
+        P.headP = lerp(P.headP, egg.wi >= path.length - 1 ? -0.15 : 0, Math.min(1, dt * 3));
         break;
       }
-      case 'approach':
-        egg.tsp = 2.0;
-        if (steer(S.sx, S.sz, egg.sp, dt) < 0.1) { egg.tsp = egg.sp = 0; next(rz.st === 'guard' ? 'rear' : 'wait'); }
-        P.headP = lerp(P.headP, -0.15, Math.min(1, dt * 3));
-        break;
       case 'wait':
-        // sniffing, waiting for an opening
-        egg.tsp = egg.sp = 0; steer(wp.x, wp.z, 0, dt, true);
+        // sniffing toward its target, waiting for an opening
+        egg.tsp = egg.sp = 0; steer(tg.x, tg.z, 0, dt, true);
         P.headP = -0.28 + Math.sin(egg.t * 3) * 0.08; P.headY = Math.sin(egg.t * 1.6) * 0.3;
-        if (rz.st === 'guard' || egg.t > 12) { P.headY = 0; next('rear'); }
+        if (rescuerGuarding() || egg.t > 25) { P.headY = 0; next('rear'); }
         break;
       case 'rear': {
-        egg.tsp = egg.sp = 0; steer(auto.root.position.x, auto.root.position.z, 0, dt, true);
+        egg.tsp = egg.sp = 0; const rp = rescuerOf().position; steer(rp.x, rp.z, 0, dt, true);
         const k = easeIO(egg.t / 0.7);
         P.rear = 0.95 * k; P.headP = lerp(P.headP, -0.3, k); P.headY = 0; P.jaw = 0.8 * k; P.reach = 0.6 * k;
         if (egg.t > 0.7) next('roar');
@@ -1341,11 +1415,11 @@ function shoolRealScene(THREE, canvas, opts) {
         break;
       }
       case 'flee': {
-        if (egg.wi >= HOME.length) egg.wi = HOME.length - 1;
-        const w = HOME[egg.wi]; egg.tsp = w[2];
+        const path = sc.home; if (egg.wi >= path.length) egg.wi = path.length - 1;
+        const w = path[egg.wi]; egg.tsp = w[2];
         if (steer(w[0], w[1], egg.sp, dt) < 0.15) egg.wi++;
         P.headP = lerp(P.headP, egg.wi < 2 ? -0.3 : 0, Math.min(1, dt * 2));
-        if (egg.wi >= HOME.length - 1 && egg.z < EGG_D.z - 0.95) { bear.g.visible = false; next('close'); }
+        if (egg.wi >= path.length - 1 && egg.z < EGG_D.z - 0.95) { bear.g.visible = false; next('close'); }
         break;
       }
       case 'close':
@@ -1354,7 +1428,7 @@ function shoolRealScene(THREE, canvas, opts) {
         if (egg.t > 0.9) next('done');
         break;
       case 'done':
-        if ((lawnSt.mode === 'free' && rz.st === 'off') || egg.t > 30) egg.st = 'idle';
+        if ((yel.mode === 'free' && grn.mode === 'idle' && rz.st === 'off' && sz.st === 'off') || egg.t > 40) egg.st = 'idle';
         break;
     }
     if (bear.g.visible) {
@@ -1364,73 +1438,115 @@ function shoolRealScene(THREE, canvas, opts) {
     }
     if (redBox) redBox.userData.doors.forEach((d) => { d.piv.rotation.y = d.sd * egg.door; });
   }
-  // ---- the walker on the lawn
+  // ---- people on the lawn
+  const threat = () => bear.g.visible && (egg.st === 'out' || egg.st === 'wait' || egg.st === 'rear' || egg.st === 'roar' || egg.st === 'drop');
+  function faceTo(g, x, z, dt) { g.rotation.y += wrapA(Math.atan2(-(z - g.position.z), x - g.position.x) - g.rotation.y) * Math.min(1, dt * 5); }
+  function handsUp(P) { const tr = Math.sin(t * 38) * 0.07; P.armL.rotation.z = 2.55 + tr; P.armR.rotation.z = 2.55 - tr; }
+  function wave(P) { P.armL.rotation.z = 0.15; P.armR.rotation.z = 2.95 + Math.sin(t * 11) * 0.35; }
   function lawnUpdate(dt) {
-    const W = lawnWalker, wp = W.g.position;
-    if (lawnSt.mode === 'free') return;
-    lawnSt.t += dt;
-    const dB = bear.g.visible ? Math.hypot(egg.x - wp.x, egg.z - wp.z) : 99;
-    const threat = bear.g.visible && egg.st !== 'flee' && egg.st !== 'close' && egg.st !== 'done';
-    if (lawnSt.mode === 'shift') {
-      // keeps strolling east (away from the bear's side), then stops
-      if (wp.x < 8.6) { wp.x = Math.min(8.6, wp.x + dt * 0.42); W.g.rotation.y = 0; W.update(dt, 0.42); } else W.update(dt, 0);
-      wp.z = LAWN_Z;
-      if (threat && dB < 6.0) { lawnSt.mode = 'scared'; lawnSt.t = 0; }
-    } else if (lawnSt.mode === 'scared') {
-      W.g.rotation.y = Math.atan2(-(egg.z - wp.z), egg.x - wp.x);
-      W.update(dt, 0);
-      const tr = Math.sin(t * 38) * 0.07; W.armL.rotation.z = 2.55 + tr; W.armR.rotation.z = 2.55 - tr;
-      if (!threat && (dB > 6.5 || !bear.g.visible)) { lawnSt.mode = 'relief'; lawnSt.t = 0; }
-    } else if (lawnSt.mode === 'relief') {
-      // turns to Auto Zero and waves thanks
-      const ap = auto.root.position;
-      W.g.rotation.y += wrapA(Math.atan2(-(ap.z - wp.z), ap.x - wp.x) - W.g.rotation.y) * Math.min(1, dt * 4);
-      W.update(dt, 0); W.armL.rotation.z = 0.15; W.armR.rotation.z = 2.95 + Math.sin(t * 11) * 0.35;
-      if (lawnSt.t > 2.4) { lawnSt.mode = 'rejoin'; lawnSt.t = 0; }
-    } else if (lawnSt.mode === 'rejoin') {
-      const lx = BC.x - 3.2 + 6.4 * (0.5 + 0.5 * Math.sin(t * 0.07)), dx = lx - wp.x, dz = LAWN_Z - wp.z, d = Math.hypot(dx, dz);
-      if (d < 0.06) { lawnSt.mode = 'free'; return; }
-      const st = Math.min(d, dt * 0.5); wp.x += dx / d * st; wp.z += dz / d * st;
-      W.g.rotation.y = Math.atan2(-dz, dx); W.update(dt, 0.5);
+    const W = lawnWalker, wp = W.g.position, bp = bear.g.position;
+    const dB = bear.g.visible ? Math.hypot(bp.x - wp.x, bp.z - wp.z) : 99;
+    yel.t += dt; grn.t += dt;
+    // yellow walker
+    switch (yel.mode) {
+      case 'free':
+        break;
+      case 'hurry':   // the bear is going for the person at the crossing: jog clear of Auto-Zero's way
+        if (wp.x < 8.45) { wp.x = Math.min(8.45, wp.x + dt * 1.6); wp.z = LAWN_Z; W.g.rotation.y = 0; W.update(dt, 1.0); }
+        else { faceTo(W.g, egg.x, egg.z, dt); W.update(dt, 0); }
+        if (egg.st === 'done' && (rz.st === 'off' || rz.st === 'turnD' || rz.st === 'abort' || rz.st === 'back' && rz.wi >= 3)) { lawnResync(wp.x); yel.mode = 'free'; }
+        break;
+      case 'retreat':  // the bear is coming this way: back off east, then freeze
+        if (wp.x < 5.8) { wp.x = Math.min(5.8, wp.x + dt * 1.3); wp.z = LAWN_Z; W.g.rotation.y = 0; W.update(dt, 0.9); }
+        else { yel.mode = 'wary'; yel.t = 0; }
+        break;
+      case 'wary':   // stops and looks back toward the compound
+        faceTo(W.g, egg.x, egg.z, dt); W.update(dt, 0);
+        if (threat() && (egg.st !== 'out' || egg.wi >= 3)) { yel.mode = 'scared'; yel.t = 0; }
+        break;
+      case 'scared':
+        faceTo(W.g, bp.x, bp.z, dt); W.update(dt, 0); handsUp(W);
+        if (!threat() && (dB > 7 || !bear.g.visible)) { yel.mode = 'relief'; yel.t = 0; }
+        break;
+      case 'relief': {   // waves thanks to Shool-ZERO
+        const zp = zero.root.position; faceTo(W.g, zp.x, zp.z, dt); W.update(dt, 0); wave(W);
+        if (yel.t > 2.4) { lawnResync(wp.x); yel.mode = 'free'; }
+        break;
+      }
+    }
+    // green person at the crossing
+    const gp = waiter.g.position, dG = bear.g.visible ? Math.hypot(bp.x - gp.x, bp.z - gp.z) : 99;
+    switch (grn.mode) {
+      case 'idle':
+        if (egg.sc === 'auto' && threat() && egg.wi >= 4) { grn.mode = 'scared'; grn.t = 0; }
+        break;
+      case 'scared':
+        faceTo(waiter.g, bp.x, bp.z, dt); handsUp(waiter);
+        if (!threat() && (dG > 6 || !bear.g.visible)) { grn.mode = 'relief'; grn.t = 0; }
+        break;
+      case 'relief': {   // waves thanks to Auto-Zero
+        const ap = auto.root.position; faceTo(waiter.g, ap.x, ap.z, dt); wave(waiter);
+        if (grn.t > 2.4) { grn.mode = 'settle'; grn.t = 0; }
+        break;
+      }
+      case 'settle':
+        waiter.g.rotation.y += wrapA(WAIT_PT.ry - waiter.g.rotation.y) * Math.min(1, dt * 3);
+        if (grn.t > 1.0) { waiter.g.rotation.y = WAIT_PT.ry; grn.mode = 'idle'; }
+        break;
     }
   }
-  // ---- Auto Zero to the rescue
+  // ---- Auto-Zero to the rescue: along the sidewalk to the zebra crossing, across, round the person, then between them
+  const AZ_HALF = 0.85, CROSS_X = ZEBRA_X, SW_EDGE_Z = BC.z + WALK.hz - AZ_HALF, LAWN_EDGE_Z = BC.z + ROAD.hz + 1.2;
+  const sCross = nearestS(walk, CROSS_X, BC.z + WALK.hz);
+  const rz = { st: 'off', t: 0, x: 0, z: 0, y: SIDEWALK_Y, hd: 0, sp: 0, tsp: 0, rs: 0, dir: 1, off: SIDE, wi: 0, flash: 0, push: 0, anim: 0 };
+  let carV = 1.6;
+  const carM = { ahead: 99, side: 99 };
+  const carOnCrossing = () => carM.side < 1.4 && carM.ahead > -2.3 && carM.ahead < 1.9;
+  function pivotClear(x, z, R, tallH, people) {
+    for (const so of solids) { const r = so.rc && tallH > so.hc ? Math.max(so.r, so.rc) : so.r; if (so.r > 0 && Math.hypot(so.x - x, so.z - z) < R + r) return false; }
+    if (people) for (const pp of [walker, stander, waiter, lawnWalker]) if (pp.g.visible && Math.hypot(pp.g.position.x - x, pp.g.position.z - z) < R + 0.25) return false;
+    return true;
+  }
   function rescueStart() {
     const p = auto.root.position;
     rz.st = 'alert'; rz.t = 0; rz.x = p.x; rz.z = p.z; rz.y = p.y; rz.hd = auto.root.rotation.y; rz.sp = 0; rz.tsp = 0;
-    rz.rs = sAuto; rz.off = lateral(sAuto).off; rz.flash = 0; rz.push = 0;
-    let d = sCross - sAuto; d -= Math.round(d / walk.total) * walk.total; rz.dir = d >= 0 ? 1 : -1;
+    rz.rs = sAuto; rz.off = lateral(sAuto, 1.05).off; rz.flash = 0; rz.push = 0;
+    rz.dir = wrapS(sCross - sAuto) >= 0 ? 1 : -1;
+    if (rz.dir < 0 && !pivotClear(p.x, p.z, 1.05, 1.2, true)) rz.dir = 1;   // no room to spin round here: go the long way
   }
   function loopOff(s) {
-    let off = lateral(s).off, d = sWalker - s; d -= Math.round(d / walk.total) * walk.total;
-    if (Math.abs(d) < 2.2) off = Math.min(off, lateral(sWalker).off - 1.15);
+    let off = lateral(s, 1.05).off; const d = wrapS(sWalker - s);
+    if (Math.abs(d) < 2.4) off = Math.min(off, -0.75);
     return off;
   }
   const loopHd = (s, dir) => { const a = walk.at(s, rz.off), b = walk.at(s + dir * 0.3, rz.off); return Math.atan2(-(b.z - a.z), b.x - a.x); };
-  function pivot(target, dt) { const dh = wrapA(target - rz.hd); rz.hd += Math.sign(dh) * Math.min(Math.abs(dh), dt * 2.6); rz.anim = Math.abs(dh) > 0.03 ? 0.5 : 0; return Math.abs(dh) < 0.03; }
-  function drive(tx, tz, dt) {
+  function pivotAZ(target, dt) { const dh = wrapA(target - rz.hd); rz.hd += Math.sign(dh) * Math.min(Math.abs(dh), dt * 2.6); rz.anim = Math.abs(dh) > 0.03 ? 0.5 : 0; return Math.abs(dh) < 0.03; }
+  function driveAZ(tx, tz, dt) {
     const dx = tx - rz.x, dz = tz - rz.z, d = Math.hypot(dx, dz), dh = wrapA(Math.atan2(-dz, dx) - rz.hd);
     rz.hd += Math.sign(dh) * Math.min(Math.abs(dh), dt * 2.6);
-    const st = Math.min(d, rz.sp * dt * Math.max(0, Math.cos(dh)));
+    const st = Math.min(d, rz.sp * dt * (Math.abs(dh) < 0.35 ? Math.cos(dh) : 0));
     rz.x += Math.cos(rz.hd) * st; rz.z -= Math.sin(rz.hd) * st; rz.anim = rz.sp;
     return d;
   }
   function crossPath(back) {
-    const S = stage(), pc = walk.at(sCross, lateral(sCross).off);
-    return back ? [[CROSS_X, LAWN_EDGE_Z, 1.5], [CROSS_X, SW_EDGE_Z, 1.3], [pc.x, pc.z, 1.0]] : [[CROSS_X, SW_EDGE_Z, 1.4], [CROSS_X, LAWN_EDGE_Z, 1.7], [S.gx, S.gz, 1.9]];
+    const G = SCN.auto.G, pc = walk.at(sCross, lateral(sCross, 1.05).off);
+    const lawn = [[6.8, 8.05], [5.2, 7.85]];
+    return back
+      ? [[lawn[1][0], lawn[1][1], 1.5], [lawn[0][0], lawn[0][1], 1.5], [CROSS_X, LAWN_EDGE_Z, 1.4], [CROSS_X, SW_EDGE_Z, 1.3], [pc.x, pc.z, 1.0]]
+      : [[CROSS_X, SW_EDGE_Z, 1.4], [CROSS_X, LAWN_EDGE_Z, 1.7], [lawn[0][0], lawn[0][1], 1.5], [lawn[1][0], lawn[1][1], 1.6], [G[0], G[1], 1.2]];
   }
   const rpts = [];
-  function routeTo(pts) {
-    // dashed planned route from just ahead of Auto Zero along the given points
+  function routeTo(pts, y0) {
+    // dashed planned route from just ahead of the rescuer along the given points
     const rpos = routeGeo.getAttribute('position'), ld = routeGeo.getAttribute('lineDistance');
-    let seg = 0, pos = 0.95, segStart = 0, acc = 0;
+    let seg = 0, pos = y0 || 0.95, segStart = 0, acc = 0;
     const segLen = (i) => Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
     for (let i = 0; i < RP; i++) {
       while (seg < pts.length - 2 && pos > segStart + segLen(seg)) { segStart += segLen(seg); seg++; }
       const L = pts.length > 1 ? segLen(seg) : 0, f = L > 0 ? clamp01((pos - segStart) / L) : 0;
       const a = pts[seg], b = pts[Math.min(seg + 1, pts.length - 1)];
       const x = lerp(a[0], b[0], f), z = lerp(a[1], b[1], f);
-      rpos.setXYZ(i, x, (inRR(x, z, WALK, 0) ? SIDEWALK_Y : 0.03) + 0.012, z);
+      rpos.setXYZ(i, x, (inRR(x, z, WALK, 0) ? SIDEWALK_Y : H(x, z) + 0.03) + 0.012, z);
       if (i > 0) acc += Math.hypot(rpos.getX(i) - rpos.getX(i - 1), rpos.getZ(i) - rpos.getZ(i - 1)); ld.setX(i, acc);
       pos += 0.1;
     }
@@ -1443,19 +1559,28 @@ function shoolRealScene(THREE, canvas, opts) {
     const bp = bear.g.position, dB = bear.g.visible ? Math.hypot(bp.x - rz.x, bp.z - rz.z) : 99;
     let flashT = 0;
     rpts.length = 0;
+    if ((rz.st === 'loop' || rz.st === 'turnA' || rz.st === 'turnB') && (egg.st === 'flee' || egg.st === 'close' || egg.st === 'done')) { rz.sp = 0; next('abort'); }
     switch (rz.st) {
+      case 'abort':
+        rz.tsp = rz.sp = 0; rz.off = lateral(rz.rs, 1.05).off;
+        { const p = walk.at(rz.rs, rz.off); rz.x = p.x; rz.z = p.z; }
+        if (pivotAZ(loopHd(rz.rs, 1), dt)) { sAuto = ((rz.rs % walk.total) + walk.total) % walk.total; rz.st = 'off'; }
+        break;
       case 'alert':
         rz.tsp = rz.sp = 0; flashT = 0.35;
         if (rz.t > 0.6) next('turnA');
         break;
       case 'turnA':
-        if (pivot(loopHd(rz.rs, rz.dir), dt)) next('loop');
+        if (pivotAZ(loopHd(rz.rs, rz.dir), dt)) next('loop');
         break;
       case 'loop': {
-        rz.tsp = 2.0;
-        let d = sCross - rz.rs; d -= Math.round(d / walk.total) * walk.total;
+        // waits if the sidewalk walker is stepping round something right ahead; otherwise passes on the inside
+        const d = wrapS(sCross - rz.rs), gapW = Math.abs(wrapS(sWalker - rz.rs));
+        const busy = coreAt(sWalker - 0.5, 0.3) || coreAt(sWalker, 0.3) || coreAt(sWalker + 0.5, 0.3);
+        rz.tsp = busy && gapW < 4.0 ? 0 : 2.0;
+        if (rz.tsp === 0) rz.sp = Math.max(0, rz.sp - dt * 6);
         const st = Math.min(Math.abs(d), rz.sp * dt);
-        rz.rs += rz.dir * st; rz.off += (loopOff(rz.rs) - rz.off) * Math.min(1, dt * 3);
+        rz.rs += rz.dir * st; rz.off += (Math.min(loopOff(rz.rs), loopOff(rz.rs + rz.dir * 0.8)) - rz.off) * Math.min(1, dt * 5);
         const p = walk.at(rz.rs, rz.off); rz.x = p.x; rz.z = p.z; rz.hd = loopHd(rz.rs, rz.dir); rz.anim = rz.sp;
         rpts.push([rz.x, rz.z]);
         for (let k = 1; k < 14; k++) { const s2 = rz.rs + rz.dir * Math.min(Math.abs(d), k * 0.4), q = walk.at(s2, loopOff(s2)); rpts.push([q.x, q.z]); if (k * 0.4 >= Math.abs(d)) break; }
@@ -1465,12 +1590,14 @@ function shoolRealScene(THREE, canvas, opts) {
       }
       case 'turnB':
         rz.tsp = rz.sp = 0;
-        if (pivot(-Math.PI / 2, dt)) next('cross');
+        if (Math.abs(wrapS(sWalker - sCross)) < 1.7) break;   // someone right there: wait
+        if (pivotAZ(-Math.PI / 2, dt)) next('cross');
         break;
       case 'cross': {
         const path = crossPath(false), w = path[rz.wi]; rz.tsp = w[2];
+        if (rz.wi === 0 && Math.abs(wrapS(sWalker - sCross)) < 1.7) { rz.tsp = 0; rz.sp = 0; }
         if (rz.wi === 1 && rz.z + AZ_HALF < BC.z + WALK.hz + 0.1 && carOnCrossing()) { rz.tsp = 0; rz.sp = Math.min(rz.sp, 0.2); }
-        const d = drive(w[0], w[1], dt);
+        const d = driveAZ(w[0], w[1], dt);
         rpts.push([rz.x, rz.z]); for (let i = rz.wi; i < path.length; i++) rpts.push([path[i][0], path[i][1]]);
         if (d < 0.12) { if (rz.wi < path.length - 1) rz.wi++; else { rz.sp = 0; next('face'); } }
         flashT = 0.25;
@@ -1478,41 +1605,38 @@ function shoolRealScene(THREE, canvas, opts) {
       }
       case 'face':
         rz.tsp = rz.sp = 0; flashT = 0.4;
-        if (pivot(Math.atan2(-(bp.z - rz.z), bp.x - rz.x), dt)) next('guard');
+        if (pivotAZ(bear.g.visible ? Math.atan2(-(bp.z - rz.z), bp.x - rz.x) : Math.PI, dt)) next('guard');
         break;
       case 'guard': {
-        // stands its ground between the bear and the walker
+        // stands its ground between the bear and the person
         rz.tsp = rz.sp = 0;
-        const S = stage();
-        let mv = 0;
-        if (egg.st === 'approach' || egg.st === 'wait' || egg.st === 'out') {
-          // keeps itself between them (slides on its tracks, still facing the bear)
-          const gx = S.gx - rz.x, gz = S.gz - rz.z, gd = Math.hypot(gx, gz);
-          if (gd > 0.05) { const st = Math.min(gd, dt * 1.0); rz.x += gx / gd * st; rz.z += gz / gd * st; mv = 1.0; }
-        }
-        pivot(Math.atan2(-(bp.z - rz.z), bp.x - rz.x), dt); rz.anim = Math.max(rz.anim, mv);
+        if (bear.g.visible) pivotAZ(Math.atan2(-(bp.z - rz.z), bp.x - rz.x), dt);
         const strong = egg.st === 'rear' || egg.st === 'roar';
         flashT = strong ? 1 : dB < 8 ? 0.65 : 0.4;
-        rz.push = Math.min(0.4, rz.push + (egg.st === 'roar' ? dt * 0.3 : 0));
+        rz.push = Math.min(0.35, rz.push + (egg.st === 'roar' ? dt * 0.3 : 0));
         if (egg.st === 'flee' && dB > 4.5 || egg.st === 'close' || egg.st === 'done') next('turnC');
         break;
       }
-      case 'turnC':
+      case 'turnC': {
         rz.push = Math.max(0, rz.push - dt * 0.5);
-        if (pivot(Math.atan2(-(LAWN_EDGE_Z - rz.z), CROSS_X - rz.x), dt) && rz.t > 1.2) next('back');
+        const w = crossPath(true)[0];
+        if (pivotAZ(Math.atan2(-(w[1] - rz.z), w[0] - rz.x), dt) && rz.t > 1.2) next('back');
         break;
+      }
       case 'back': {
         rz.push = 0;
         const path = crossPath(true), w = path[rz.wi]; rz.tsp = w[2];
-        if (rz.wi === 1 && rz.z - AZ_HALF > BC.z + ROAD.hz && carOnCrossing()) { rz.tsp = 0; rz.sp = Math.min(rz.sp, 0.2); }
-        const d = drive(w[0], w[1], dt);
+        if (rz.wi === 4 && Math.abs(wrapS(sWalker - sCross)) < 1.7) { rz.tsp = 0; rz.sp = 0; }
+        if (rz.wi === 3 && rz.z - AZ_HALF > BC.z + ROAD.hz && carOnCrossing()) { rz.tsp = 0; rz.sp = Math.min(rz.sp, 0.2); }
+        const d = driveAZ(w[0], w[1], dt);
         rpts.push([rz.x, rz.z]); for (let i = rz.wi; i < path.length; i++) rpts.push([path[i][0], path[i][1]]);
         if (d < 0.1) { if (rz.wi < path.length - 1) rz.wi++; else { rz.sp = 0; next('turnD'); } }
         break;
       }
       case 'turnD':
-        rz.tsp = rz.sp = 0; rz.off = lateral(sCross).off;
-        if (pivot(loopHd(sCross, 1), dt)) { sAuto = sCross; rz.st = 'off'; }
+        rz.tsp = rz.sp = 0; rz.off = lateral(sCross, 1.05).off;
+        if (Math.abs(wrapS(sWalker - sCross)) < 1.7) break;
+        if (pivotAZ(loopHd(sCross, 1), dt)) { sAuto = sCross; rz.st = 'off'; }
         break;
     }
     rz.flash += (flashT - rz.flash) * Math.min(1, dt * 3);
@@ -1522,27 +1646,128 @@ function shoolRealScene(THREE, canvas, opts) {
     const px = rz.x + Math.cos(rz.hd) * rz.push, pz = rz.z - Math.sin(rz.hd) * rz.push;
     auto.root.position.set(px, rz.y, pz); auto.root.rotation.set(0, rz.hd, 0);
     auto.update(dt, rz.anim / RS, t);
-    if (rpts.length > 1) routeTo(rpts); else route.visible = rz.st === 'off';
-    // strobe: double flash bursts; pulses roll out toward the bear
-    const ph = (t * 2.4) % 1, on = ph < 0.1 || (ph > 0.2 && ph < 0.3);
-    flashMat.opacity = on ? Math.min(1, rz.flash * 1.2) : rz.flash * 0.12;
-    flashLight.intensity = on ? 6 * rz.flash : 0;
-    flashSpr.scale.setScalar(0.45 + 0.25 * rz.flash);
-    const fxp = px + Math.cos(rz.hd) * 0.75, fzp = pz - Math.sin(rz.hd) * 0.75;
-    ripples.forEach((r, i) => {
-      const f = (t * (0.7 + 0.5 * rz.flash) + i / 3) % 1;
-      r.visible = rz.flash > 0.3; r.position.set(fxp, 0.05, fzp); r.rotation.y = rz.hd;
-      r.scale.setScalar(0.35 + 3.0 * f); r.material.opacity = Math.pow(1 - f, 1.4) * 0.85 * clamp01((rz.flash - 0.3) / 0.5);
-    });
+    if (rpts.length > 1) routeTo(rpts); else route.visible = false;
+    const on = strobeOn();
+    azFlash.material.opacity = on ? Math.min(1, rz.flash * 1.2) : rz.flash * 0.12;
+    azLight.intensity = on ? 6 * rz.flash : 0;
+    azFlash.scale.setScalar(0.45 + 0.25 * rz.flash);
+    pulses(px, pz, rz.hd, rz.flash, 0.75);
   }
-  function rescueOff() { flashMat.opacity = 0; flashLight.intensity = 0; ripples.forEach((r) => { r.visible = false; }); }
-  rescueOff();
-  // the car on the ring road stops for Auto Zero at the crossing
+  // ---- Shool-ZERO to the rescue: along its trail to the exit, down past the hill, then in front of the bear
+  const U_EXIT = 0.5;
+  const trailPt = (u) => [TC.x + TC.rx * Math.cos(u), TC.z + TC.rz * Math.sin(u)];
+  const trailHd = (u, dir) => Math.atan2(-(TC.rz * Math.cos(u)) * dir, -TC.rx * Math.sin(u) * dir);
+  const SZ_PATH = [[-1.7, 2.1, 2.0], [0.5, 6.9, 2.2], [SCN.zero.G[0], 7.75, 1.8], [SCN.zero.G[0], SCN.zero.G[1], 1.2]];
+  const sz = { st: 'off', t: 0, x: 0, z: 0, hd: 0, sp: 0, tsp: 0, u: 0, dir: 1, wi: 0, flash: 0, push: 0, anim: 0 };
+  function szStart() {
+    sz.st = 'alert'; sz.t = 0; sz.u = uZero; sz.sp = 0; sz.tsp = 0; sz.flash = 0; sz.push = 0;
+    const p = zero.root.position; sz.x = p.x; sz.z = p.z; sz.hd = trailHd(uZero, 1);
+    sz.dir = wrapA(U_EXIT - uZero) >= 0 ? 1 : -1;
+    if (sz.dir < 0 && !pivotClear(p.x, p.z, 1.8, 1.9, false)) sz.dir = 1;   // no room to spin round here: go the long way
+  }
+  function pivotSZ(target, dt) { const dh = wrapA(target - sz.hd); sz.hd += Math.sign(dh) * Math.min(Math.abs(dh), dt * 1.8); sz.anim = Math.abs(dh) > 0.03 ? 0.5 : 0; return Math.abs(dh) < 0.03; }
+  function driveSZ(tx, tz, dt) {
+    const dx = tx - sz.x, dz = tz - sz.z, d = Math.hypot(dx, dz), dh = wrapA(Math.atan2(-dz, dx) - sz.hd);
+    sz.hd += Math.sign(dh) * Math.min(Math.abs(dh), dt * 1.8);
+    const st = Math.min(d, sz.sp * dt * (Math.abs(dh) < 0.35 ? Math.cos(dh) : 0));
+    sz.x += Math.cos(sz.hd) * st; sz.z -= Math.sin(sz.hd) * st; sz.anim = sz.sp;
+    return d;
+  }
+  function szUpdate(dt) {
+    sz.t += dt;
+    const next = (st) => { sz.st = st; sz.t = 0; sz.wi = 0; };
+    sz.sp += (sz.tsp - sz.sp) * Math.min(1, dt * 2.0); sz.anim = 0;
+    const bp = bear.g.position, dB = bear.g.visible ? Math.hypot(bp.x - sz.x, bp.z - sz.z) : 99;
+    let flashT = 0, aimAt = null;
+    switch (sz.st) {
+      case 'alert':
+        sz.tsp = sz.sp = 0; flashT = 0.35; aimAt = [EGG_D.x, EGG_D.z];
+        if (sz.t > 0.6) next(sz.dir > 0 ? 'trail' : 'turnT');
+        break;
+      case 'turnT':
+        if (pivotSZ(trailHd(sz.u, sz.dir), dt)) next('trail');
+        break;
+      case 'trail': {
+        sz.tsp = 2.4;
+        const du = wrapA(U_EXIT - sz.u), st = Math.min(Math.abs(du), sz.sp * dt / ((TC.rx + TC.rz) / 2));
+        sz.u += sz.dir * st;
+        const p = trailPt(sz.u); sz.x = p[0]; sz.z = p[1]; sz.hd = trailHd(sz.u, sz.dir); sz.anim = sz.sp;
+        if (Math.abs(du) < 0.004) { sz.u = U_EXIT; next('turnOut'); }
+        break;
+      }
+      case 'turnOut':
+        sz.tsp = sz.sp = 0;
+        if (pivotSZ(Math.atan2(-(SZ_PATH[0][1] - sz.z), SZ_PATH[0][0] - sz.x), dt)) next('out');
+        break;
+      case 'out': {
+        const w = SZ_PATH[sz.wi]; sz.tsp = w[2];
+        if (driveSZ(w[0], w[1], dt) < 0.12) { if (sz.wi < SZ_PATH.length - 1) sz.wi++; else { sz.sp = 0; next('face'); } }
+        flashT = 0.25; aimAt = bear.g.visible ? [bp.x, bp.z] : null;
+        break;
+      }
+      case 'face':
+        sz.tsp = sz.sp = 0; flashT = 0.4; aimAt = bear.g.visible ? [bp.x, bp.z] : null;
+        if (pivotSZ(bear.g.visible ? Math.atan2(-(bp.z - sz.z), bp.x - sz.x) : Math.PI, dt)) next('guard');
+        break;
+      case 'guard': {
+        sz.tsp = sz.sp = 0; aimAt = bear.g.visible ? [bp.x, bp.z] : null;
+        if (bear.g.visible) pivotSZ(Math.atan2(-(bp.z - sz.z), bp.x - sz.x), dt);
+        const strong = egg.st === 'rear' || egg.st === 'roar';
+        flashT = strong ? 1 : dB < 8 ? 0.65 : 0.4;
+        sz.push = Math.min(0.3, sz.push + (egg.st === 'roar' ? dt * 0.25 : 0));
+        if (egg.st === 'flee' && dB > 5 || egg.st === 'close' || egg.st === 'done') next('turnBack');
+        break;
+      }
+      case 'turnBack': {
+        sz.push = Math.max(0, sz.push - dt * 0.5);
+        const w = SZ_PATH[SZ_PATH.length - 2];
+        if (pivotSZ(Math.atan2(-(w[1] - sz.z), w[0] - sz.x), dt) && sz.t > 1.2) { next('back'); sz.wi = SZ_PATH.length - 2; }
+        break;
+      }
+      case 'back': {
+        // retrace the way out, then back onto the trail at the exit
+        const tp = trailPt(U_EXIT), w = sz.wi >= 0 ? SZ_PATH[sz.wi] : [tp[0], tp[1], 1.4]; sz.tsp = Math.min(1.9, w[2]);
+        if (driveSZ(w[0], w[1], dt) < 0.12) { if (sz.wi >= 0) sz.wi--; else { sz.sp = 0; next('turnIn'); } }
+        break;
+      }
+      case 'turnIn':
+        sz.tsp = sz.sp = 0;
+        if (pivotSZ(trailHd(U_EXIT, 1), dt)) { uZero = U_EXIT; sz.st = 'off'; szLightsOff(); }
+        break;
+    }
+    sz.flash += (flashT - sz.flash) * Math.min(1, dt * 3);
+    if (sz.st === 'off') return;
+    const px = sz.x + Math.cos(sz.hd) * sz.push, pz = sz.z - Math.sin(sz.hd) * sz.push;
+    zero.root.position.set(px, H(px, pz) + 0.01, pz);
+    orientOnGround(zero.root, px, pz, sz.hd);
+    zero.aim = aimAt ? { yaw: wrapA(Math.atan2(-(aimAt[1] - pz), aimAt[0] - px) - sz.hd), tilt: -0.12 } : null;
+    zero.update(dt, sz.anim / RSZ, t);
+    // PTZ lamps and spotlight strobe; pulses roll out toward the bear
+    const on = strobeOn(), base = lerp(1.4, 7, night);
+    bots.materials.ptzLed.emissiveIntensity = sz.flash > 0.05 ? (on ? 10 : base * 0.4) : base;
+    if (zeroSpot) zeroSpot.intensity = sz.flash > 0.05 ? (on ? 7 * sz.flash : 0.5) : lerp(0, 4.5, night);
+    if (zeroBeamMat) zeroBeamMat.opacity = sz.flash > 0.05 ? (on ? 0.24 * sz.flash : 0.03) : lerp(0, 0.09, night);
+    szFlash.material.opacity = on ? Math.min(1, sz.flash * 1.2) : sz.flash * 0.12;
+    pulses(px, pz, sz.hd, sz.flash, 1.25);
+  }
+  function szLightsOff() {
+    zero.aim = null; szFlash.material.opacity = 0;
+    bots.materials.ptzLed.emissiveIntensity = lerp(1.4, 7, night);
+    if (zeroSpot) zeroSpot.intensity = lerp(0, 4.5, night);
+    if (zeroBeamMat) zeroBeamMat.opacity = lerp(0, 0.09, night);
+  }
+  function rescueOff() { azFlash.material.opacity = 0; azLight.intensity = 0; if (sz.st === 'off') ripples.forEach((r) => { r.visible = false; }); }
+  // the car on the ring road stops for Auto-Zero at the crossing
   function carShouldYield(m0, m1) {
-    const hx = m1.x - m0.x, hz = m1.z - m0.z, hl = Math.hypot(hx, hz) || 1, ex = CROSS_X - m0.x, ez = (BC.z + WALK.hz + 1.5) - m0.z;
+    const hx = m1.x - m0.x, hz = m1.z - m0.z, hl = Math.hypot(hx, hz) || 1, ex = CROSS_X - m0.x, ez = (BC.z + WALK.hz + 1.6) - m0.z;
     carM.ahead = (ex * hx + ez * hz) / hl; carM.side = Math.abs(ex * hz - ez * hx) / hl;
-    let dl = sCross - rz.rs; dl -= Math.round(dl / walk.total) * walk.total;
-    if (!(rz.st === 'loop' && Math.abs(dl) < 1.5 || rz.st === 'turnB' || rz.st === 'cross' && rz.wi < 2 || rz.st === 'back' && rz.wi < 2 || rz.st === 'turnC')) return false;
+    if (carOnCrossing()) return false;   // already on the crossing: drive on and clear it
+    // a rescuer manoeuvring near the road: stop short of it
+    const near = (x, z, R) => { for (let k = 0; k <= 6; k += 1) { const q = lane.at(lane.total - sMover - k); if (Math.hypot(q.x - x, q.z - z) < R + 0.55) return true; } return false; };
+    if (sz.st !== 'off' && sz.st !== 'trail' && near(sz.x, sz.z, 1.8)) return true;
+    if (rz.st !== 'off' && rz.st !== 'loop' && rz.st !== 'alert' && rz.st !== 'turnA' && near(rz.x, rz.z, 1.1)) return true;
+    const dl = wrapS(sCross - rz.rs);
+    if (!(rz.st === 'loop' && Math.abs(dl) < 1.5 || rz.st === 'turnB' || rz.st === 'cross' && rz.wi < 2 || rz.st === 'back' && rz.wi >= 2 && rz.wi < 4)) return false;
     return carM.ahead > 1.9 && carM.ahead < 6.5 && carM.side < 1.4;
   }
   let readySent = false;
@@ -1551,39 +1776,66 @@ function shoolRealScene(THREE, canvas, opts) {
     if (night !== nightTarget) { night += Math.sign(nightTarget - night) * Math.min(Math.abs(nightTarget - night), dt * 0.9); }
     if (Math.abs(night - nightApplied) > 0.001) applyNight(night);
     if (beacon) beacon.material.emissiveIntensity = lerp(0.4, (Math.sin(t * 4) > 0.3 ? 6 : 0.3), night);
-    // Shool-ZERO on the trail
+    // Shool-ZERO on the trail (or off to the rescue)
     hsZ += ((hover === 'zero' ? 0.25 : 1) - hsZ) * Math.min(1, dt * 4);
-    const vz = 0.85 * hsZ;
-    uZero += dt * vz / ((TC.rx + TC.rz) / 2);
-    const zx = TC.x + TC.rx * Math.cos(uZero), zz = TC.z + TC.rz * Math.sin(uZero);
-    const tx = -TC.rx * Math.sin(uZero), tz = TC.rz * Math.cos(uZero);
-    zero.root.position.set(zx, H(zx, zz) + 0.01, zz);
-    orientOnGround(zero.root, zx, zz, Math.atan2(-tz, tx));
-    zero.update(dt, vz / RSZ, t);
-    // Auto Zero on the sidewalk
-    hsA += ((hover === 'auto' ? 0.25 : 1) - hsA) * Math.min(1, dt * 4);
-    // pedestrian walking ahead: it avoids the parked things too
-    const lw = lateral(sWalker), wOff = lerp(lw.off, lw.off - 0.1, lw.slow) - 0.05;
-    let dW = sWalker - sAuto; dW -= Math.round(dW / walk.total) * walk.total;
-    const passOff = wOff - 1.2, canPass = passOff > -1.05;
-    const wWin = dW > -1.3 && dW < 3.0 ? (dW < 0 ? 0.5 * (1 + Math.cos(Math.PI * (-dW) / 1.3)) : dW < 1.6 ? 1 : 0.5 * (1 + Math.cos(Math.PI * (dW - 1.6) / 1.4))) : 0;
-    const la = lateral(sAuto);
-    let offA = la.off, va = 0.95 * hsA * (1 - 0.3 * la.slow);
-    if (wWin > 0) {
-      if (canPass) { offA = Math.min(offA, lerp(offA, passOff, wWin)); va *= 1 - 0.25 * wWin; }
-      else if (dW > 0 && dW < 1.9) { va = Math.min(va, walkerSpeed * (dW < 1.5 ? 0.6 : 1)); }
+    if (sz.st !== 'off') szUpdate(dt);
+    else {
+      const vz = 0.85 * hsZ;
+      uZero += dt * vz / ((TC.rx + TC.rz) / 2);
+      const zx = TC.x + TC.rx * Math.cos(uZero), zz = TC.z + TC.rz * Math.sin(uZero);
+      const tx = -TC.rx * Math.sin(uZero), tz = TC.rz * Math.cos(uZero);
+      zero.root.position.set(zx, H(zx, zz) + 0.01, zz);
+      orientOnGround(zero.root, zx, zz, Math.atan2(-tz, tx));
+      zero.update(dt, vz / RSZ, t);
     }
-    const walkerYield = canPass && wWin > 0 ? 0.25 * wWin : 0;
-    sWalker = (sWalker + dt * walkerSpeed) % walk.total;
-    const pW = walk.at(sWalker, wOff + walkerYield), pW2 = walk.at(sWalker + 0.3, wOff + walkerYield);
+    // Auto-Zero on the sidewalk, and the pedestrian walking the same way (slower)
+    hsA += ((hover === 'auto' ? 0.25 : 1) - hsA) * Math.min(1, dt * 4);
+    const lw = lateral(sWalker, 0.3), wBase = lerp(lw.off, lw.off - 0.1, lw.slow) - 0.05;
+    const azCrossing = rz.st === 'turnB' || rz.st === 'cross' && rz.wi <= 1 || rz.st === 'back' && rz.wi >= 3 || rz.st === 'turnD';
+    const azAt = rz.st === 'off' ? sAuto : (rz.st === 'loop' || rz.st === 'alert' || rz.st === 'turnA') ? rz.rs : azCrossing ? sCross : null;
+    const dW = azAt === null ? 99 : wrapS(sWalker - azAt);   // + = walker ahead of Auto-Zero
+    let wSpd = walkerSpeed;
+    if (rz.st !== 'off') {
+      // rescue run: the walker steps to the outside while Auto-Zero hurries past, and waits while it crosses the sidewalk
+      const room = !coreAt(sWalker - 0.5, 0.3) && !coreAt(sWalker, 0.3) && !coreAt(sWalker + 0.5, 0.3);
+      const onLoop = rz.st === 'loop' || rz.st === 'alert' || rz.st === 'turnA';
+      pass.on = false; pass.want = 0;
+      if ((onLoop || azCrossing) && azAt !== null) {
+        // beside a parked thing there is no room to step aside, and nobody stands where Auto-Zero crosses the sidewalk:
+        // walk clear (away from Auto-Zero) and keep going until clear, then wait to one side
+        const needEsc = !room || (azCrossing && Math.abs(dW) < 1.7);
+        if (needEsc && !wEsc.on && Math.abs(dW) < 4.0) { wEsc.on = true; wEsc.dir = dW >= 0 ? 1 : -1; }
+        if (wEsc.on && !needEsc) wEsc.on = false;
+        if (wEsc.on) { wSpd = walkerSpeed * 1.4; wDir = wEsc.dir; }
+        else if (Math.abs(dW) < 4.5) { pass.want = room ? 1 : 0; wSpd = 0; }     // waits to one side and lets it by
+      } else wEsc.on = false;
+    } else {
+      // overtake only where the walker has room to step aside; otherwise follow at a safe gap
+      if (!pass.on && dW > 0 && dW < 2.3 && clearAhead(sWalker)) pass.on = true;
+      if (pass.on && (dW < -1.35 || dW > 2.8)) pass.on = false;
+      pass.want = pass.on ? 1 : 0;
+      wSpd = walkerSpeed * (1 - 0.6 * pass.k);
+    }
+    pass.k += (pass.want - pass.k) * Math.min(1, dt * 2.5);
+    pass.az += ((pass.on ? 1 : 0) - pass.az) * Math.min(1, dt * 2);
+    const wOff = lerp(wBase, Math.max(wBase, 0.78), pass.k);
+    const la = lateral(sAuto, 1.05);
+    let offA = lerp(la.off, Math.min(la.off, -0.68), pass.az), va = 0.95 * hsA * (1 - 0.3 * la.slow);
+    if (!pass.on && dW > 0 && dW < 3.2) {
+      const gap = Math.hypot(walker.g.position.x - auto.root.position.x, walker.g.position.z - auto.root.position.z);
+      va = Math.min(va, gap < 1.35 ? 0 : Math.max(0, walkerSpeed + (gap - 1.65) * 0.8));
+    }
+    if (!(rz.st !== 'off' && wSpd > walkerSpeed)) wDir = 1;
+    sWalker = ((sWalker + dt * wSpd * wDir) % walk.total + walk.total) % walk.total;
+    const pW = walk.at(sWalker, wOff), pW2 = walk.at(sWalker + 0.3 * wDir, wOff);
     walker.g.position.set(pW.x, SIDEWALK_Y, pW.z); walker.g.rotation.y = Math.atan2(-(pW2.z - pW.z), pW2.x - pW.x);
-    walker.update(dt, walkerSpeed);
+    walker.update(dt, wSpd);
     // plaza walker strolls back and forth along the front lawn
-    const lx = BC.x - 3.2 + 6.4 * (0.5 + 0.5 * Math.sin(t * 0.07)), ldir = Math.cos(t * 0.07) > 0 ? 0 : Math.PI;
-    if (lawnSt.mode === 'free') { lawnWalker.g.position.set(lx, 0.02, LAWN_Z); lawnWalker.g.rotation.y = ldir; lawnWalker.update(dt, Math.abs(Math.cos(t * 0.07)) * 0.45); }
+    const lph = t * 0.07 + lawnPhase, ldir = Math.cos(lph) > 0 ? 0 : Math.PI;
+    if (yel.mode === 'free') { lawnWalker.g.position.set(lawnX(t), 0.02, LAWN_Z); lawnWalker.g.rotation.y = ldir; lawnWalker.update(dt, Math.abs(Math.cos(lph)) * 0.45); }
+    waiter.update(dt, 0);
     eggUpdate(dt);
     lawnUpdate(dt);
-    waiter.update(dt, 0);
     if (rz.st !== 'off') rescueUpdate(dt);
     else {
       rescueOff(); route.visible = true;
@@ -1593,7 +1845,7 @@ function shoolRealScene(THREE, canvas, opts) {
       auto.root.rotation.set(0, Math.atan2(-(pB.z - pA.z), pB.x - pA.x), 0);
       auto.update(dt, va / RS, t);
       const rpos = routeGeo.getAttribute('position');
-      for (let i = 0; i < RP; i++) { const s2 = sAuto + 0.95 + i * 0.1, q = walk.at(s2, i < 6 ? lerp(offA, lateral(s2).off, i / 6) : lateral(s2).off); rpos.setXYZ(i, q.x, SIDEWALK_Y + 0.012, q.z); }
+      for (let i = 0; i < RP; i++) { const s2 = sAuto + 0.95 + i * 0.1, q = walk.at(s2, i < 6 ? lerp(offA, lateral(s2, 1.05).off, i / 6) : lateral(s2, 1.05).off); rpos.setXYZ(i, q.x, SIDEWALK_Y + 0.012, q.z); }
       rpos.needsUpdate = true;
       const ld = routeGeo.getAttribute('lineDistance'); let acc = 0; ld.setX(0, 0);
       for (let i = 1; i < RP; i++) { acc += Math.hypot(rpos.getX(i) - rpos.getX(i - 1), rpos.getZ(i) - rpos.getZ(i - 1)); ld.setX(i, acc); }
@@ -1613,7 +1865,8 @@ function shoolRealScene(THREE, canvas, opts) {
     const narrow = aspect < 1.05;
     let dist = Math.min(64, Math.max(40, 45 * Math.pow(1.6 / aspect, 0.75)));
     if (narrow) dist = Math.min(dist, 27);
-    const focus = egg.st !== 'idle' && redBox ? (bear.g.visible ? (rz.st !== 'off' && rz.st !== 'alert' && rz.st !== 'turnA' ? tmpV.copy(bear.g.position).lerp(auto.root.position, 0.5) : bear.g.position) : rz.st !== 'off' ? auto.root.position : redBox.position) : (Math.floor(t / 9) % 2) ? auto.root.position : zero.root.position;
+    const rescuer = egg.sc === 'auto' ? auto.root : zero.root, rescuing = egg.sc === 'auto' ? rz.st !== 'off' : sz.st !== 'off';
+    const focus = egg.st !== 'idle' && redBox ? (bear.g.visible ? (rescuing ? tmpV2.copy(bear.g.position).lerp(rescuer.position, 0.5) : bear.g.position) : rescuing ? rescuer.position : redBox.position) : (Math.floor(t / 9) % 2) ? auto.root.position : zero.root.position;
     camX += ((narrow ? focus.x : 0.3) - camX) * Math.min(1, dt * 1.2);
     camZ += ((narrow ? focus.z - 1.0 : -0.6) - camZ) * Math.min(1, dt * 1.2);
     camAz += ((0.14 * Math.sin(t * 0.09) + par.x * 0.1) - camAz) * Math.min(1, dt * 1.5);
@@ -1634,9 +1887,18 @@ function shoolRealScene(THREE, canvas, opts) {
     step: (dt, noRender) => frame(dt, noRender),
     setNight(b) { nightTarget = b ? 1 : 0; },
     isNight: () => nightTarget === 1,
+    // test hook: where things are (for the overlap checker)
+    probe() {
+      const hdOf = (o) => { tmpV.set(1, 0, 0).applyQuaternion(o.quaternion); return Math.atan2(-tmpV.z, tmpV.x); };
+      const box = (o, front, rear, half, name) => ({ name, x: o.position.x, z: o.position.z, hd: hdOf(o), front, rear, half, vis: o.visible });
+      const ppl = [['blue', walker], ['yellow', lawnWalker], ['green', waiter], ['phone', stander]].map((q) => ({ name: q[0], x: q[1].g.position.x, z: q[1].g.position.z, r: 0.22 * q[1].g.scale.x, vis: q[1].g.visible }));
+      return { t, egg: egg.st + '|y:' + yel.mode + '|g:' + grn.mode, rz: egg.sc + ':' + rz.st + '/' + sz.st, boxes: [box(auto.root, 0.81, 0.81, 0.63, 'auto'), box(zero.root, 1.09, 1.46, 0.97, 'zero'), box(bear.g, 1.3, 0.92, 0.34, 'bear'), box(mover.g, 1.18, 1.18, 0.5, 'car'), box(sedan.g, 1.18, 1.18, 0.5, 'sedan'), box(parkedCars[0].g, 1.18, 1.18, 0.5, 'parkedA'), box(parkedCars[1].g, 1.18, 1.18, 0.5, 'parkedB')], ppl, solids: solids.length };
+    },
+    solidsList: () => solids,
     easterEgg: () => startEgg(),
     eggState: () => egg.st,
-    rescueState: () => rz.st,
+    rescueState: () => egg.sc + ':' + (egg.sc === 'auto' ? rz.st : sz.st),
+    eggScene: (sc) => { if (egg.st === 'idle') { egg.last = sc === 'auto' ? 'zero' : 'auto'; const r = Math.random; Math.random = () => 0.99; if (sc === 'auto') Math.random = () => 0.1; startEgg(); Math.random = r; } },
     dispose() {
       cancelAnimationFrame(raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', resize); if (io) io.disconnect();
       canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('click', onClick);
