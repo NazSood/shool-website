@@ -717,7 +717,7 @@ function shoolRealScene(THREE, canvas, opts) {
   })();
 
   // fenced compound: gravel pad, chain-link fence + gate, containers, comms mast, generator, floodlight, barriers
-  let beacon = null;
+  let beacon = null, redBox = null;
   (function compound() {
     const y0 = PAD_H;
     const metal = std({ color: 0x8c9299, roughness: 0.42, metalness: 0.8 });
@@ -757,7 +757,7 @@ function shoolRealScene(THREE, canvas, opts) {
     });
     // shipping containers
     const ribTex = tex(64, 8, (c, w, h) => { for (let x = 0; x < w; x++) { const v = 150 + 70 * Math.sin(x / w * Math.PI * 8); c.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; c.fillRect(x, 0, 1, h); } }, false);
-    function container(cx, cz, rot, color, L) {
+    function container(cx, cz, rot, color, L, door) {
       const Wd = 1.7, Hc = 1.8, g = new THREE.Group(); g.position.set(cx, y0, cz); g.rotation.y = rot; world.add(g);
       const side = ribTex.clone(), end = ribTex.clone(); side.needsUpdate = end.needsUpdate = true; side.repeat.set(L * 1.6, 1); end.repeat.set(Wd * 1.6, 1); disposables.push(side, end);
       const ms = std({ color, map: side, roughness: 0.75, metalness: 0.35 }), me = std({ color, map: end, roughness: 0.75, metalness: 0.35 }), mt = std({ color, roughness: 0.8, metalness: 0.3 });
@@ -765,8 +765,25 @@ function shoolRealScene(THREE, canvas, opts) {
       const cast = std({ color: 0x2c2e31, roughness: 0.7, metalness: 0.5 });
       [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach((p) => { add(new THREE.BoxGeometry(0.16, 0.16, 0.16), cast, p[0] * (L / 2 - 0.06), 0.14, p[1] * (Wd / 2 - 0.06), g); add(new THREE.BoxGeometry(0.16, 0.16, 0.16), cast, p[0] * (L / 2 - 0.06), Hc - 0.02, p[1] * (Wd / 2 - 0.06), g); });
       [-0.55, -0.18, 0.18, 0.55].forEach((z) => add(new THREE.CylinderGeometry(0.018, 0.018, Hc - 0.15, 6), darkMetal, L / 2 + 0.02, Hc / 2 + 0.06, z, g));
+      if (door) {
+        // side doors on the long face: dark opening behind two hinged leaves
+        const DW = 0.56, DH = 1.62, zf = Wd / 2, dx = door.x;
+        add(new THREE.PlaneGeometry(DW * 2 - 0.02, DH - 0.02), std({ color: 0x0a0a0b, roughness: 1, metalness: 0 }), dx, 0.1 + DH / 2, zf + 0.004, g, false, false);
+        add(new THREE.BoxGeometry(DW * 2 + 0.12, 0.07, 0.05), cast, dx, 0.1 + DH + 0.04, zf + 0.02, g);
+        const leaves = [];
+        [-1, 1].forEach((sd) => {
+          const piv = new THREE.Group(); piv.position.set(dx + sd * DW, 0.1, zf + 0.026); g.add(piv);
+          const lt = ribTex.clone(); lt.needsUpdate = true; lt.repeat.set(DW * 1.6, 1); disposables.push(lt);
+          add(new THREE.BoxGeometry(DW - 0.012, DH, 0.03), std({ color, map: lt, roughness: 0.75, metalness: 0.35 }), -sd * DW / 2, DH / 2, 0, piv);
+          [0.3, 0.72].forEach((f) => add(new THREE.CylinderGeometry(0.016, 0.016, DH - 0.08, 6), darkMetal, -sd * DW * f, DH / 2, 0.026, piv));
+          add(new THREE.BoxGeometry(0.03, 0.16, 0.03), darkMetal, -sd * DW * 0.9, DH * 0.5, 0.03, piv);
+          leaves.push({ piv, sd });
+        });
+        g.userData.doors = leaves; g.userData.door = { x: cx + dx, z: cz + zf };
+      }
+      return g;
     }
-    container(CC.x - 1.15, CC.z - 0.7, 0.0, 0x8b3a24, 2.8);
+    redBox = container(CC.x - 1.15, CC.z - 0.7, 0.0, 0x8b3a24, 2.8, { x: 0.5 });
     container(CC.x + 1.5, CC.z - 0.7, 0.0, 0x55626e, 2.2);
     // lattice comms mast with dish, antennas and a red beacon
     const mx = CC.x - 2.1, mz = CC.z + 0.85, MH = 6.4, b0 = 0.42, b1 = 0.14;
@@ -792,7 +809,7 @@ function shoolRealScene(THREE, canvas, opts) {
     const bs = new THREE.Shape([[-0.3, 0], [0.3, 0], [0.3, 0.08], [0.1, 0.25], [0.08, 0.58], [-0.08, 0.58], [-0.1, 0.25], [-0.3, 0.08]].map((p) => new THREE.Vector2(p[0], p[1])));
     const bg = new THREE.ExtrudeGeometry(bs, { depth: 1.3, bevelEnabled: false }); bg.translate(0, 0, -0.65); disposables.push(bg);
     const conc = std({ color: 0xa8a49c, roughness: 0.92 });
-    [[CC.x - 0.45, CC.z + 0.55, 1.57], [CC.x + 0.65, CC.z + 0.15, 1.57]].forEach((b) => { const m = add(bg, conc, b[0], y0, b[1]); m.rotation.y = b[2]; });
+    [[CC.x + 0.55, CC.z + 0.62, 1.57]].forEach((b) => { const m = add(bg, conc, b[0], y0, b[1]); m.rotation.y = b[2]; });
     // floodlight pole lighting the yard at night
     const fx = CC.x + CC.hx - 0.25, fz = CC.z + CC.hz - 0.25;
     add(new THREE.CylinderGeometry(0.05, 0.07, 3.4, 8), darkMetal, fx, y0 + 1.7, fz);
@@ -938,7 +955,7 @@ function shoolRealScene(THREE, canvas, opts) {
     g.scale.setScalar(opt.scale || 1.0); world.add(g);
     let phase = rnd() * 6.3;
     return {
-      g, update(dt, speed) {
+      g, armL, armR, legL, legR, update(dt, speed) {
         phase += dt * speed * 5.2;
         const a = speed > 0.01 ? Math.sin(phase) : 0;
         legL.rotation.z = a * 0.5; legR.rotation.z = -a * 0.5;
@@ -1030,6 +1047,76 @@ function shoolRealScene(THREE, canvas, opts) {
   const waiter = person({ shirt: 0x3d6b45 });
   waiter.g.position.set(BC.x + 1.05, 0.02, BC.z + ROAD.hz + 0.45); waiter.g.rotation.y = Math.PI / 2;
 
+  // ---------------- easter egg: a brown bear that lives in the red container
+  const furTex = tex(128, 128, (c, w, h) => {
+    c.fillStyle = '#c8c8c8'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1600; i++) {
+      const x = rnd() * w, y = rnd() * h, l = 3 + rnd() * 6, v = 150 + (rnd() * 105) | 0;
+      c.strokeStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; c.lineWidth = 1 + rnd(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd() - 0.5) * 2, y + l); c.stroke();
+    }
+  });
+  furTex.repeat.set(3, 2);
+  function makeBear() {
+    const S = 0.9, g = new THREE.Group(); g.scale.setScalar(S); g.visible = false; world.add(g);
+    const fur = std({ color: 0x6b4529, map: furTex, roughness: 1 }), furD = std({ color: 0x4a2e1a, map: furTex, roughness: 1 });
+    const muz = std({ color: 0x8d6c4d, roughness: 0.95 }), noseM = std({ color: 0x141110, roughness: 0.35 });
+    const mouthM = std({ color: 0x3b1616, roughness: 0.8 }), toothM = std({ color: 0xeee6d6, roughness: 0.45 }), clawM = std({ color: 0xd6cab3, roughness: 0.5 });
+    const eyeM = new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: 0.15, emissive: 0xffb347, emissiveIntensity: 0 }); disposables.push(eyeM); nightOn(eyeM, 'emissiveIntensity', 0, 1.8);
+    const geo = (gg) => { disposables.push(gg); return gg; };
+    const cap = (r, len, mat, x, y, z, parent, sx, sy, sz) => { const m = add(geo(new THREE.CapsuleGeometry(r, len, 6, 14).rotateZ(Math.PI / 2)), mat, x, y, z, parent); m.scale.set(sx || 1, sy || 1, sz || 1); return m; };
+    const sph = (r, mat, x, y, z, parent, sx, sy, sz) => { const m = add(geo(new THREE.SphereGeometry(r, 18, 14)), mat, x, y, z, parent); m.scale.set(sx || 1, sy || 1, sz || 1); return m; };
+    const HIP = 0.95, body = new THREE.Group(); body.position.set(-0.55, HIP, 0); g.add(body);
+    cap(0.4, 0.85, fur, 0.5, 0, 0, body, 1, 1, 0.9);
+    sph(0.42, fur, -0.02, 0.02, 0, body, 1, 0.95, 0.9);
+    sph(0.34, furD, 0.98, 0.2, 0, body, 1.15, 0.85, 0.95);
+    const belly = sph(0.36, fur, 0.55, -0.14, 0, body, 1.35, 0.85, 0.95);
+    sph(0.07, furD, -0.43, 0.14, 0, body);
+    const neck = cap(0.24, 0.26, fur, 1.24, 0.08, 0, body, 1, 1, 0.92); neck.rotation.z = -0.25;
+    const head = new THREE.Group(); head.position.set(1.5, 0.06, 0); body.add(head);
+    sph(0.25, fur, 0, 0.02, 0, head, 1.1, 0.98, 1.0);
+    cap(0.105, 0.16, muz, 0.3, -0.05, 0, head, 1, 0.92, 1);
+    sph(0.065, noseM, 0.49, -0.02, 0, head, 1, 0.8, 1.15);
+    [-1, 1].forEach((sd) => { sph(0.028, eyeM, 0.19, 0.08, sd * 0.12, head); sph(0.085, furD, -0.04, 0.23, sd * 0.16, head, 0.6, 1, 1); });
+    [-1, 1].forEach((sd) => add(geo(new THREE.ConeGeometry(0.018, 0.06, 6).rotateX(Math.PI)), toothM, 0.42, -0.135, sd * 0.05, head, false));
+    const jaw = new THREE.Group(); jaw.position.set(0.12, -0.1, 0); head.add(jaw);
+    cap(0.075, 0.2, muz, 0.2, -0.05, 0, jaw, 1, 0.8, 0.95);
+    sph(0.1, mouthM, 0.17, 0.0, 0, jaw, 1.8, 0.35, 0.75);
+    [-1, 1].forEach((sd) => add(geo(new THREE.ConeGeometry(0.016, 0.05, 6)), toothM, 0.31, 0.01, sd * 0.045, jaw, false));
+    function leg(parent, x, y, z, len, r, mat, thigh, claws) {
+      const piv = new THREE.Group(); piv.position.set(x, y, z); parent.add(piv);
+      const cg = geo(new THREE.CapsuleGeometry(r, len, 5, 12)); cg.translate(0, -len / 2 - r, 0); add(cg, mat, 0, 0, 0, piv);
+      if (thigh) sph(thigh, mat, 0.04, -0.12, 0, piv, 1.1, 1.3, 0.75);
+      const fy = -(len + 2 * r) + 0.03;
+      sph(r * 1.05, furD, 0.05, fy, 0, piv, 1.4, 0.5, 1.1);
+      if (claws) [-1, 0, 1].forEach((k) => { const cl = add(geo(new THREE.ConeGeometry(0.014, 0.07, 5)), clawM, 0.19, fy - 0.01, k * 0.045, piv, false); cl.rotation.z = -Math.PI / 2 - 0.3; });
+      return piv;
+    }
+    const FL = leg(body, 1.05, -0.12, -0.22, 0.56, 0.12, fur, 0, true), FR = leg(body, 1.05, -0.12, 0.22, 0.56, 0.12, fur, 0, true);
+    const HL = leg(g, -0.5, 0.82, -0.23, 0.53, 0.13, fur, 0.24), HR = leg(g, -0.5, 0.82, 0.23, 0.53, 0.13, fur, 0.24);
+    g.traverse((o) => { if (o.isMesh) o.receiveShadow = false; });
+    let ph = 0;
+    const pose = { rear: 0, headP: 0, headY: 0, jaw: 0, reach: 0, full: 0 };
+    return {
+      g, jaw, pose, HIP,
+      update(dt, speed) {
+        ph += dt * (2.0 + speed * 2.8);
+        const amp = speed > 0.05 ? Math.min(0.62, 0.2 + speed * 0.18) : 0, run = Math.min(1, speed / 2.2);
+        const a = Math.sin(ph) * amp, b = Math.sin(ph + Math.PI) * amp;
+        const rp = pose.rear / 0.95;
+        FL.rotation.z = a * (1 - rp) + pose.reach; HR.rotation.z = a * (1 - rp);
+        FR.rotation.z = b * (1 - rp) + pose.reach * 0.85; HL.rotation.z = b * (1 - rp);
+        body.position.y = HIP + Math.abs(Math.sin(ph)) * 0.04 * Math.min(1, speed);
+        body.rotation.z = pose.rear + Math.sin(ph * 2) * 0.05 * run;
+        body.rotation.x = Math.sin(ph) * 0.045 * Math.min(1, speed) * (1 - rp);
+        head.rotation.z = pose.headP + Math.sin(ph * 2) * 0.05 * Math.min(1, speed);
+        head.rotation.y = pose.headY;
+        jaw.rotation.z = -pose.jaw;
+        const f = 1 + 0.32 * pose.full; belly.scale.set(1.35 * f, 0.85 * f, 0.95 * f);
+      }
+    };
+  }
+  const bear = makeBear();
+
 
   // ---------------- robots
   const RS = 2.85, RSZ = 3.4;
@@ -1083,6 +1170,8 @@ function shoolRealScene(THREE, canvas, opts) {
   const routeMat = new THREE.LineDashedMaterial({ color: 0xdd6b2f, dashSize: 0.22, gapSize: 0.14, transparent: true, opacity: 0.85 }); disposables.push(routeMat, routeGeo);
   const route = new THREE.Line(routeGeo, routeMat); world.add(route);
 
+  if (redBox) redBox.userData.name = 'bear';
+
   // ---------------- interaction
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), par = { x: 0, y: 0 };
   let hover = null;
@@ -1091,18 +1180,18 @@ function shoolRealScene(THREE, canvas, opts) {
     mouse.x = ((ev.clientX - r.left) / r.width) * 2 - 1; mouse.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
     par.x = mouse.x; par.y = mouse.y;
     ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects([zero.root, auto.root], true)[0];
+    const hit = ray.intersectObjects(redBox ? [zero.root, auto.root, redBox] : [zero.root, auto.root], true)[0];
     if (!hit) return null; let o = hit.object; while (o && !o.userData.name) o = o.parent; return o ? o.userData.name : null;
   }
   function setHover(h) {
     if (h === hover) return; hover = h; canvas.style.cursor = h ? 'pointer' : '';
     if (labels.zero) labels.zero.setAttribute('data-hot', h === 'zero' ? '1' : '0');
     if (labels.auto) labels.auto.setAttribute('data-hot', h === 'auto' ? '1' : '0');
-    if (opts.onHover) opts.onHover(h);
+    if (opts.onHover) opts.onHover(h === 'bear' ? null : h);
   }
   const onMove = (ev) => setHover(pick(ev));
   const onLeave = () => { setHover(null); par.x = 0; par.y = 0; };
-  const onClick = (ev) => { const h = pick(ev); if (h && opts.onPick) opts.onPick(h); };
+  const onClick = (ev) => { const h = pick(ev); if (h === 'bear') { startEgg(); return; } if (h && opts.onPick) opts.onPick(h); };
   canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerleave', onLeave); canvas.addEventListener('click', onClick);
 
   let aspect = 1.6;
@@ -1147,6 +1236,133 @@ function shoolRealScene(THREE, canvas, opts) {
     rgt.crossVectors(fwd, up).normalize(); fwd.crossVectors(up, rgt).normalize();
     m4.makeBasis(fwd, up, rgt); obj.quaternion.setFromRotationMatrix(m4);
   }
+
+  // ---------------- easter egg: click the red container
+  const EGG_D = redBox ? redBox.userData.door : { x: 0, z: 0 };
+  const easeIO = (k) => { k = clamp01(k); return k * k * (3 - 2 * k); };
+  const egg = { st: 'idle', t: 0, x: 0, z: 0, hd: 0, sp: 0, tsp: 0, wi: 0, door: 0, wHold: false, wState: 'free', g0: new THREE.Vector3() };
+  const LAWN_Z = BC.z + ROAD.hz + 1.7;
+  const OUT = [[EGG_D.x, EGG_D.z + 0.9, 0.9], [CC.x + 0.1, CC.z + 1.6, 1.1], [CC.x + 0.1, CC.z + 2.7, 1.6], [-1.5, 9.8, 2.3], [2.4, 9.3, 2.4], [3.0, LAWN_Z + 0.05, 2.4]];
+  const BACK = [[3.2, LAWN_Z + 0.05, 1.6], [2.4, 9.3, 1.7], [-1.5, 9.8, 1.7], [CC.x + 0.1, CC.z + 2.7, 1.5], [CC.x + 0.1, CC.z + 1.6, 1.0], [EGG_D.x, EGG_D.z + 0.9, 0.8], [EGG_D.x, EGG_D.z - 1.7, 0.8]];
+  const mouth = new THREE.Vector3(), lift = new THREE.Vector3();
+  function startEgg() {
+    if (egg.st !== 'idle' || !redBox) return;
+    egg.st = 'open'; egg.t = 0; egg.x = EGG_D.x; egg.z = EGG_D.z - 1.4; egg.hd = -Math.PI / 2; egg.sp = 0; egg.tsp = 0; egg.wi = 0;
+    Object.assign(bear.pose, { rear: 0, headP: 0, headY: 0, jaw: 0, reach: 0, full: 0 });
+  }
+  function steer(tx, tz, sp, dt, turnOnly) {
+    const dx = tx - egg.x, dz = tz - egg.z, d = Math.hypot(dx, dz);
+    if (d > 1e-3) { let dh = Math.atan2(-dz, dx) - egg.hd; dh -= Math.round(dh / (Math.PI * 2)) * Math.PI * 2; egg.hd += dh * Math.min(1, dt * 5); }
+    if (turnOnly) return d;
+    const st = Math.min(d, sp * dt); if (d > 1e-3) { egg.x += dx / d * st; egg.z += dz / d * st; }
+    return d - st;
+  }
+  function eggUpdate(dt) {
+    if (egg.st === 'idle') return;
+    egg.t += dt;
+    const P = bear.pose, W = lawnWalker, wp = W.g.position;
+    const dW = Math.hypot(wp.x - egg.x, wp.z - egg.z);
+    const next = (st) => { egg.st = st; egg.t = 0; };
+    const notice = () => { if (!egg.wHold) { egg.wHold = true; egg.wState = 'scared'; } };
+    egg.sp += (egg.tsp - egg.sp) * Math.min(1, dt * 2.2);
+    switch (egg.st) {
+      case 'open':
+        egg.door = egg.t < 0.5 ? 0.06 * Math.abs(Math.sin(egg.t * 36)) : 1.85 * easeIO((egg.t - 0.5) / 0.8);
+        if (egg.t > 0.8) bear.g.visible = true;
+        if (egg.t > 1.3) { egg.wi = 0; next('out'); }
+        break;
+      case 'out': case 'back': {
+        const path = egg.st === 'out' ? OUT : BACK; if (egg.wi >= path.length) egg.wi = path.length - 1;
+        const w = path[egg.wi]; egg.tsp = w[2];
+        if (steer(w[0], w[1], egg.sp, dt) < 0.12) egg.wi++;
+        if (egg.st === 'out') {
+          if (egg.wi >= 3 && dW < 3.6) notice();
+          if (egg.wi >= 3 && dW < 1.7) next('rear'); else if (egg.wi >= path.length) next('chase');
+        } else if (egg.wi >= path.length - 1 && egg.z < EGG_D.z - 0.95) { bear.g.visible = false; P.full = 0; next('close'); }
+        break;
+      }
+      case 'chase':
+        egg.tsp = 2.4; notice(); steer(wp.x, wp.z, egg.sp, dt);
+        if (dW < 1.7) next('rear');
+        break;
+      case 'rear': {
+        egg.tsp = egg.sp = 0; steer(wp.x, wp.z, 0, dt, true);
+        const k = easeIO(egg.t / 0.75);
+        P.rear = 0.95 * k; P.headP = -0.6 * k; P.jaw = 0.5 * k; P.reach = 0.6 * k;
+        if (egg.t > 1.0) next('bite');
+        break;
+      }
+      case 'bite': {
+        egg.tsp = egg.sp = 0;
+        const k = easeIO(egg.t / 0.3);
+        P.rear = lerp(0.95, 0.3, k); P.headP = lerp(-0.6, -0.12, k); P.jaw = lerp(0.5, 0.85, k); P.reach = lerp(0.6, 0.15, k);
+        egg.x += Math.cos(egg.hd) * 1.2 * dt; egg.z -= Math.sin(egg.hd) * 1.2 * dt;
+        if (egg.t > 0.3) { egg.g0.copy(wp); egg.wState = 'grabbed'; next('gulp'); }
+        break;
+      }
+      case 'gulp': {
+        // bite shut, lift and shake, then swallow and drop back onto all fours
+        egg.tsp = egg.sp = 0; const q = egg.t;
+        if (q < 0.15) { P.jaw = lerp(0.85, 0.12, q / 0.15); P.rear = 0.3; P.headP = -0.12; }
+        else if (q < 0.75) { const k = easeIO((q - 0.15) / 0.5); P.jaw = 0.12; P.rear = lerp(0.3, 0.72, k); P.headP = lerp(-0.12, 0.1, k); P.headY = Math.sin(q * 20) * 0.22 * Math.sin(Math.PI * clamp01((q - 0.15) / 0.6)); }
+        else if (q < 1.15) { const k = easeIO((q - 0.75) / 0.4); P.headY = 0; P.rear = 0.72; P.headP = lerp(0.1, 0.55, k); P.jaw = q < 1.05 ? lerp(0.12, 0.6, k) : 0.05; }
+        else { const k = easeIO((q - 1.15) / 0.7); P.jaw = 0.26 * Math.max(0, Math.sin((q - 1.15) * 21)) * (1 - k); P.headP = lerp(0.55, 0, k); P.rear = lerp(0.72, 0, k); P.full = k; }
+        P.reach = q < 0.75 ? lerp(0.15, 0.45, clamp01(q / 0.3)) : lerp(0.45, 0, clamp01((q - 0.75) / 0.8));
+        if (q > 1.9) next('pause');
+        break;
+      }
+      case 'pause':
+        egg.tsp = egg.sp = 0;
+        P.headY = Math.sin(egg.t * 13) * 0.28 * (1 - clamp01(egg.t / 0.9));
+        if (egg.t > 1.0) { P.headY = 0; egg.wi = 0; next('back'); }
+        break;
+      case 'close':
+        egg.tsp = egg.sp = 0;
+        egg.door = 1.85 * (1 - easeIO(egg.t / 0.8));
+        if (egg.t > 0.9) next('wait');
+        break;
+      case 'wait':
+        if (egg.t > 1.4) { egg.wHold = false; W.g.visible = true; W.g.rotation.x = 0; W.g.rotation.z = 0; W.g.scale.setScalar(0.001); egg.wState = 'spawn'; next('spawn'); }
+        break;
+      case 'spawn':
+        W.g.scale.setScalar(Math.max(0.001, easeIO(egg.t / 0.6)));
+        if (egg.t > 0.6) { W.g.scale.setScalar(1); egg.wState = 'free'; egg.st = 'idle'; }
+        break;
+    }
+    // the walker: freezes with hands up, then gets scooped into the bear's mouth
+    if (egg.wHold) {
+      if (egg.wState === 'scared') {
+        W.g.rotation.y = Math.atan2(-(egg.z - wp.z), egg.x - wp.x);
+        W.update(dt, 0);
+        const tr = Math.sin(t * 38) * 0.07; W.armL.rotation.z = 2.55 + tr; W.armR.rotation.z = 2.55 - tr;
+      } else if (egg.wState === 'grabbed') {
+        const q = egg.t, fx = Math.cos(egg.hd), fz = -Math.sin(egg.hd);
+        bear.jaw.localToWorld(mouth.set(0.24, 0.0, 0)); world.worldToLocal(mouth);
+        let sc = 1;
+        if (q < 0.75) {
+          // held by the middle in the bear's jaws, feet off the ground, dangling
+          lift.set(mouth.x + fx * 0.12, mouth.y - 1.22, mouth.z + fz * 0.12);
+          if (q < 0.15) wp.lerpVectors(egg.g0, lift, easeIO(q / 0.15)); else wp.copy(lift);
+          W.g.rotation.z = Math.sin(t * 9) * 0.18;
+        } else {
+          // swallowed: shrinks into the mouth
+          const k = easeIO((q - 0.75) / 0.35); sc = lerp(1, 0.05, k);
+          wp.set(mouth.x + fx * 0.12 * (1 - k), mouth.y - 1.22 * sc, mouth.z + fz * 0.12 * (1 - k));
+          W.g.rotation.x = 1.3 * k;
+          if (q >= 1.1) { W.g.visible = false; egg.wState = 'gone'; }
+        }
+        W.g.scale.setScalar(sc);
+        W.legL.rotation.z = Math.sin(t * 26) * 0.7; W.legR.rotation.z = -Math.sin(t * 26) * 0.7;
+        W.armL.rotation.z = 2.4 + Math.sin(t * 22) * 0.4; W.armR.rotation.z = 2.4 - Math.sin(t * 22) * 0.4;
+      }
+    }
+    if (bear.g.visible) {
+      bear.g.position.set(egg.x, H(egg.x, egg.z) + 0.02, egg.z);
+      orientOnGround(bear.g, egg.x, egg.z, egg.hd);
+      bear.update(dt, egg.sp);
+    }
+    if (redBox) redBox.userData.doors.forEach((d) => { d.piv.rotation.y = d.sd * egg.door; });
+  }
   let readySent = false;
   function frame(dtIn) {
     const dt = Math.min(0.05, dtIn); t += dt;
@@ -1182,7 +1398,8 @@ function shoolRealScene(THREE, canvas, opts) {
     walker.update(dt, walkerSpeed);
     // plaza walker strolls back and forth along the front lawn
     const lx = BC.x - 3.2 + 6.4 * (0.5 + 0.5 * Math.sin(t * 0.07)), ldir = Math.cos(t * 0.07) > 0 ? 0 : Math.PI;
-    lawnWalker.g.position.set(lx, 0.02, BC.z + ROAD.hz + 1.7); lawnWalker.g.rotation.y = ldir; lawnWalker.update(dt, Math.abs(Math.cos(t * 0.07)) * 0.45);
+    if (!egg.wHold) { lawnWalker.g.position.set(lx, 0.02, LAWN_Z); lawnWalker.g.rotation.y = ldir; lawnWalker.update(dt, Math.abs(Math.cos(t * 0.07)) * 0.45); }
+    eggUpdate(dt);
     waiter.update(dt, 0);
     sAuto = (sAuto + dt * va) % walk.total;
     const pA = walk.at(sAuto, offA), pB = walk.at(sAuto + 0.3, offA);
@@ -1206,7 +1423,7 @@ function shoolRealScene(THREE, canvas, opts) {
     const narrow = aspect < 1.05;
     let dist = Math.min(64, Math.max(40, 45 * Math.pow(1.6 / aspect, 0.75)));
     if (narrow) dist = Math.min(dist, 27);
-    const focus = (Math.floor(t / 9) % 2) ? auto.root.position : zero.root.position;
+    const focus = egg.st !== 'idle' && redBox ? (bear.g.visible ? bear.g.position : redBox.position) : (Math.floor(t / 9) % 2) ? auto.root.position : zero.root.position;
     camX += ((narrow ? focus.x : 0.3) - camX) * Math.min(1, dt * 1.2);
     camZ += ((narrow ? focus.z - 1.0 : -0.6) - camZ) * Math.min(1, dt * 1.2);
     camAz += ((0.14 * Math.sin(t * 0.09) + par.x * 0.1) - camAz) * Math.min(1, dt * 1.5);
@@ -1226,6 +1443,8 @@ function shoolRealScene(THREE, canvas, opts) {
     step: (dt) => frame(dt),
     setNight(b) { nightTarget = b ? 1 : 0; },
     isNight: () => nightTarget === 1,
+    easterEgg: () => startEgg(),
+    eggState: () => egg.st,
     dispose() {
       cancelAnimationFrame(raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', resize); if (io) io.disconnect();
       canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('click', onClick);
