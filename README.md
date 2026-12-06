@@ -6,6 +6,13 @@ connected to this repo — pushes to `main` auto-build and deploy.
 
 Live at: https://shoolrobotics.com
 
+## Pages
+- `index.html` (/): entry page. Pick a robot: Shool-ZERO or Shool Auto Zero (animated illustrations).
+- `zero.html` (/zero): the Shool-ZERO site (the former home page, unchanged apart from the logo linking to /).
+- `autozero.html` (/autozero): Shool Auto Zero landing page. Media in `images/autozero/`, video loading in `js/autozero.js`.
+  All Auto Zero clips were cropped / blurred for privacy and have their location metadata removed; never add
+  original phone videos here (they carry GPS tags).
+
 ## Temporarily Hidden / Pending Content
 
 These elements are hidden with the `.wip-hidden` CSS class (see
