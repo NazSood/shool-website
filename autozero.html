@@ -137,6 +137,16 @@ header{border-bottom:1px solid #1e2733}
 .card h3{font-size:19px;font-weight:800;margin-bottom:8px}
 .card p{margin:0;color:#aab2c0;font-size:15.5px;line-height:1.55}
 .cards4{grid-template-columns:repeat(2,1fr)}
+.drivefig{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center;margin:0 0 36px}
+.drivefig figure{margin:0}
+.drivefig img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;border:1px solid #1e2733;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.drivefig figcaption{margin-top:10px;color:#7d8796;font-size:13px}
+.drivefig h3{font-size:24px;font-weight:800;margin:0 0 12px;line-height:1.25}
+.drivefig p{margin:0 0 14px;color:#aab2c0;font-size:16px;line-height:1.6}
+.drivefig ul{margin:0;padding:0;list-style:none}
+.drivefig li{position:relative;padding:7px 0 7px 22px;color:#d5dae2;font-size:15.5px;line-height:1.45;border-top:1px solid #1e2733}
+.drivefig li:before{content:"";position:absolute;left:2px;top:15px;width:8px;height:8px;border-radius:50%;background:#dd6b2f}
+@media (max-width:900px){.drivefig{grid-template-columns:1fr;gap:24px}}
 @media (max-width:860px){.cards3{grid-template-columns:1fr}}
 
 /* gallery strip + fits */
@@ -323,6 +333,24 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
     <div class="sec-head">
       <div class="kicker">You stay in control</div>
       <h2>Self-Driving, Not Unsupervised.</h2>
+    </div>
+    <div class="drivefig">
+      <figure>
+        <img src="/images/autozero/drive_screen.jpg" srcset="/images/autozero/drive_screen_800.jpg 800w, /images/autozero/drive_screen.jpg 1600w" sizes="(max-width:900px) 100vw, 680px" width="1600" height="1200" alt="The Auto-Zero drive screen: live camera view of a park path, with a YOU DRIVE badge, recording on, signal bars, a speed limit slider and a STOP DRIVING button" loading="lazy">
+        <figcaption>The drive screen, shown here with a recorded drive.</figcaption>
+      </figure>
+      <div>
+        <h3>See what it sees. Drive it from anywhere.</h3>
+        <p>Open the drive page in a web browser and take the wheel with a game controller. The live view fills the screen, and everything else stays out of the way.</p>
+        <ul>
+          <li>One big button to stop driving</li>
+          <li>A speed limit you set before you go</li>
+          <li>One tap to record the drive</li>
+          <li>A light for dark paths</li>
+          <li>Signal bars, so you always know the connection</li>
+          <li>One driver at a time, behind its own password</li>
+        </ul>
+      </div>
     </div>
     <div class="cards3 cards4">
       <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><h3>Drive it yourself, like Shool-ZERO</h3><p>Drive it remotely with live video, the same way as Shool-ZERO, from a phone or the command console. Switch between driving it and letting it drive whenever you like.</p></div>
