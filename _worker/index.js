@@ -4,12 +4,14 @@
 //   /shoolZeroMission/*  -> /shoolZero/*  (Shool Zero mission page, port 8800)
 //   /zeroCEMA/*          -> /zeroCEMA/*   (Shool CEMA node page, port 8803; same password as the mission page)
 //   /shoolAutoZeroMission/* -> /shoolAutoZero/* (Shool Auto Zero mission page, port 8800; same password)
+//   /fleet/*             -> /fleet/*      (Shool fleet registry API for the drivers, port 8805; console token)
 // Pages, API calls and the live WebSocket all go through here.
 
 const ROUTES = [
   { pub: '/shoolZeroMission', origin: '/shoolZero', name: 'Shool Zero mission server' },
   { pub: '/zeroCEMA', origin: '/zeroCEMA', name: 'Shool CEMA node page' },
   { pub: '/shoolAutoZeroMission', origin: '/shoolAutoZero', name: 'Shool Auto Zero mission server' },
+  { pub: '/fleet', origin: '/fleet', name: 'Shool fleet registry' },
 ];
 
 export default {
