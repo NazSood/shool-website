@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shool Auto-Zero | It Drives Itself</title>
+<meta name="description" content="Shool Auto-Zero is a self-driving tracked land drone for paths and sidewalks. Pick a destination on the map: it plans the route, steers itself around what is in the way, hands back at street crossings, and you can take over at any time.">
+<meta property="og:title" content="Shool Auto-Zero | It Drives Itself">
+<meta property="og:description" content="Pick a destination on the map. Auto-Zero plans the route, steers itself around what is in the way, hands back at street crossings, and you can take over at any time.">
+<meta property="og:image" content="https://shoolrobotics.com/images/autozero/hero_poster.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="/images/logo.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e17;color:#f5f6f8;font-family:'Segoe UI',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#f5f6f8;text-decoration:none}a:hover{color:#dd6b2f}
+img,video{display:block}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.kicker{color:#dd6b2f;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1,h2,h3{margin:0}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;line-height:1.12}
+.lead{margin:0;color:#aab2c0;font-size:17px;line-height:1.6}
+.sec{padding:80px 0;border-top:1px solid #1e2733}
+.sec-head{display:flex;flex-direction:column;gap:10px;max-width:720px;margin-bottom:36px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;background:#dd6b2f;color:#fff;border-radius:4px;font-size:14px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.btn:hover{background:#c55a22;color:#fff}
+.btn-ghost{background:transparent;border:2px solid rgba(255,255,255,.5);padding:11px 24px}
+.btn-ghost:hover{background:transparent;border-color:#dd6b2f}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;background:rgba(10,14,23,.8);border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f5f6f8}
+.dot{width:8px;height:8px;border-radius:50%;background:#dd6b2f;box-shadow:0 0 0 3px rgba(221,107,47,.25)}
+
+/* header */
+header{border-bottom:1px solid #1e2733}
+.hdr{max-width:1280px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hdr nav{display:flex;align-items:center;gap:26px;flex-wrap:wrap;font-size:15px;font-weight:600}
+.nav-link{white-space:nowrap}
+@media (max-width:860px){.nav-link{display:none}}
+
+/* hero */
+.hero{position:relative;height:clamp(460px,62vh,580px);overflow:hidden;background:#0e1522}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,23,.9) 0%,rgba(10,14,23,.62) 44%,rgba(10,14,23,0) 74%)}
+.hero .in{position:relative;height:100%;max-width:1200px;margin:0 auto;padding:0 32px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.hero h1{max-width:560px;font-size:clamp(40px,6vw,68px);line-height:1.04;font-weight:800;letter-spacing:-.01em}
+.hero p{margin:0;max-width:520px;color:#d3d8df;font-size:19px;line-height:1.55}
+.hero .real{position:absolute;right:24px;bottom:20px}
+
+/* facts bar */
+.facts{background:#0d1420;border-bottom:1px solid #1e2733}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.fact{display:flex;gap:14px;align-items:flex-start;padding:26px 22px 26px 0}
+.fact+.fact{padding-left:22px;border-left:1px solid #1e2733}
+.fact svg{flex:none;margin-top:2px}
+.fact b{display:block;font-size:16px;margin-bottom:4px}
+.fact span{color:#9aa3b2;font-size:14px;line-height:1.45}
+@media (max-width:900px){.facts .wrap{grid-template-columns:1fr 1fr}.fact:nth-child(3){padding-left:0;border-left:0}.fact:nth-child(n+3){border-top:1px solid #1e2733}}
+@media (max-width:520px){.facts .wrap{grid-template-columns:1fr}.fact,.fact+.fact{padding:18px 0;border-left:0}.fact+.fact{border-top:1px solid #1e2733}}
+
+/* mission */
+.mission{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid #1e2733}
+.steps li:first-child{padding-top:4px}
+.num{width:36px;height:36px;border-radius:50%;border:2px solid #dd6b2f;color:#dd6b2f;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.steps h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.steps p{margin:0;color:#aab2c0;font-size:15.5px;line-height:1.55}
+.mapcard{position:sticky;top:24px;background:#0d1420;border:1px solid #1e2733;border-radius:12px;padding:16px}
+.seg{display:inline-flex;background:#0a0e17;border:1px solid #1e2733;border-radius:8px;padding:3px;margin-bottom:12px}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:700;color:#9aa3b2;letter-spacing:.02em}
+.seg button[aria-pressed="true"]{background:#dd6b2f;color:#fff}
+.mapbox{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/5;background:#0e1522}
+.mapbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.mapbox img[hidden]{display:block;opacity:0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;color:#9aa3b2;font-size:13px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.mapnote{margin:10px 0 0;color:#6f7888;font-size:12px;line-height:1.5}
+.stats[hidden]{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#0a0e17;border:1px solid #1e2733;border-radius:8px;padding:10px 12px}
+.stat b{display:block;font-size:17px}
+.stat span{color:#9aa3b2;font-size:12px}
+@media (max-width:900px){.mission{grid-template-columns:1fr;gap:32px}.mapcard{position:static}}
+
+/* watch: one player + list */
+.player>div,.mission>*,.logwrap>*{min-width:0}
+.player{display:grid;grid-template-columns:1.7fr 1fr;gap:24px;align-items:start}
+.screen{position:relative;border-radius:10px;overflow:hidden;background:#05080d;border:1px solid #1e2733;aspect-ratio:16/10}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.screen video.fit{object-fit:contain}
+.screen .chip{position:absolute;top:12px;left:12px}
+.now{margin-top:16px;display:flex;flex-direction:column;gap:6px}
+.now h3{font-size:22px;font-weight:800}
+.now p{margin:0;color:#aab2c0;font-size:16px;line-height:1.55}
+.now .out{color:#d3d8df;font-size:14px;font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{all:unset;cursor:pointer;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:700;color:#9aa3b2;border:1px solid #1e2733}
+.tabs button[aria-pressed="true"]{color:#fff;border-color:#dd6b2f;background:rgba(221,107,47,.12)}
+.clips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.clips button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:8px;border-radius:8px;border:1px solid #1e2733;background:#0d1420}
+.clips button:hover{border-color:#3a4658}
+.clips button[aria-current="true"]{border-color:#dd6b2f;background:rgba(221,107,47,.08)}
+.clips img{width:96px;height:60px;object-fit:cover;border-radius:5px}
+.clips b{display:block;font-size:14.5px;margin-bottom:2px}
+.clips span{color:#9aa3b2;font-size:13px;line-height:1.35}
+@media (max-width:900px){.player{grid-template-columns:1fr}.clips{flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.clips li{flex:0 0 230px;scroll-snap-align:start}.clips button{grid-template-columns:1fr}.clips img{width:100%;height:110px}}
+
+/* handles table */
+.tbl{width:100%;border-collapse:collapse;font-size:15.5px}
+.tbl th{text-align:left;color:#9aa3b2;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:0 16px 12px 0;border-bottom:1px solid #2a3443}
+.tbl td{padding:16px 16px 16px 0;border-bottom:1px solid #1e2733;vertical-align:top;line-height:1.5}
+.tbl td:first-child{font-weight:700;width:30%}
+.tbl td:nth-child(2){color:#c4cad4}
+.tbl td:last-child{width:130px;padding-right:0;white-space:nowrap}
+.proof{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#dd6b2f;font-size:13px;font-weight:700}
+.proof:hover{color:#ff8a4c}
+.proof.flat{cursor:default;color:#9aa3b2}
+@media (max-width:760px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:auto!important}.tbl tr{padding:14px 0;border-bottom:1px solid #1e2733}.tbl td{border:0;padding:2px 0}.tbl td:last-child{margin-top:6px}}
+
+/* log */
+.logwrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.log{background:#05080d;border:1px solid #1e2733;border-radius:12px;overflow:hidden;font-family:Consolas,'Courier New',monospace}
+.log .bar{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1e2733;color:#9aa3b2;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.log ol{list-style:none;margin:0;padding:8px 0}
+.log li{display:grid;grid-template-columns:78px 92px 1fr;gap:10px;padding:8px 16px;font-size:13.5px;line-height:1.45}
+.log li:nth-child(odd){background:rgba(255,255,255,.02)}
+.log .t{color:#6f7888}
+.log .k{font-weight:700;color:#5cd3ff}
+.log .k.o{color:#ffb36b}.log .k.c{color:#dd6b2f}
+.log .d{color:#c4cad4}
+@media (max-width:900px){.logwrap{grid-template-columns:1fr;gap:28px}}
+@media (max-width:480px){.log li{grid-template-columns:64px 1fr}.log .d{grid-column:2}}
+
+/* control */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:#0d1420;border:1px solid #1e2733;border-radius:12px;padding:24px}
+.card svg{margin-bottom:14px}
+.card h3{font-size:19px;font-weight:800;margin-bottom:8px}
+.card p{margin:0;color:#aab2c0;font-size:15.5px;line-height:1.55}
+@media (max-width:860px){.cards3{grid-template-columns:1fr}}
+
+/* gallery strip + fits */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.strip img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid #1e2733}
+@media (max-width:760px){.strip{grid-template-columns:1fr 1fr}}
+.fits{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.fits div{border-top:2px solid #dd6b2f;padding-top:16px}
+.fits h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.fits p{margin:0;color:#aab2c0;font-size:15px;line-height:1.5}
+@media (max-width:860px){.fits{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.fits{grid-template-columns:1fr}}
+
+.demo{padding:72px 0;border-top:1px solid #1e2733;background:#0d1420}
+.demo .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.demo p{margin:8px 0 0;color:#aab2c0;font-size:17px}
+footer{border-top:1px solid #1e2733}
+footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#9aa3b2;font-size:14px}
+@media (max-width:600px){.wrap,.hdr,.hero .in{padding-left:20px;padding-right:20px}.sec{padding:60px 0}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:24px">
+    <a href="/" aria-label="Shool Robotics home"><img src="/images/logo.png" alt="Shool Robotics" style="height:60px;width:auto"></a>
+    <a href="/" style="display:inline-flex;align-items:center;gap:8px;color:#9aa3b2;font-size:14px;font-weight:600"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M13 8H3M7 4L3 8l4 4"/></svg>All land drones</a>
+  </div>
+  <nav>
+    <a class="nav-link" href="#mission">Missions</a><a class="nav-link" href="#watch">Watch It Drive</a><a class="nav-link" href="#handles">What It Handles</a><a class="nav-link" href="#control">Control</a><a class="nav-link" href="#fits">Where It Fits</a>
+    <a class="btn" href="/zero#contact" style="padding:12px 22px">Request a Demo</a>
+  </nav>
+</div>
+</header>
+
+<section class="hero">
+  <video data-hero src="/images/autozero/hero.mp4" poster="/images/autozero/hero_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Shool Auto-Zero driving itself past the camera on a sidewalk"></video>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="in">
+    <div class="kicker">Shool Auto-Zero · Self-driving land drone</div>
+    <h1>It Drives Itself.</h1>
+    <p>Pick a destination on the map. It plans the route along sidewalks and trails, steers around what's in the way, and hands back to you at street crossings. Watch it live, and take over at any time.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+      <a class="btn" href="/zero#contact">Request a Demo</a>
+      <a class="btn btn-ghost" href="#mission">See a Mission</a>
+    </div>
+  </div>
+  <div class="chip real"><span class="dot"></span>Real footage · self-driving mode</div>
+</section>
+
+<section class="facts" aria-label="At a glance">
+  <div class="wrap">
+    <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><div><b>Plans its own route</b><span>Along mapped sidewalks and trails, from a tap on the map.</span></div></div>
+    <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21c0-6 4-6 4-11V3"/><path d="M14 21c0-4 4-4 4-8"/><circle cx="18" cy="9" r="2"/></svg><div><b>Steers around obstacles</b><span>Then returns to its line and keeps to its side.</span></div></div>
+    <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M3 7h18M3 17h18"/><path d="M8 3v18M16 3v18" stroke-dasharray="2 3"/></svg><div><b>Hands back at crossings</b><span>It stops at every street crossing and lets you take it across.</span></div></div>
+    <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><div><b>You stay in control</b><span>Follow it live from anywhere. One touch and it's yours.</span></div></div>
+  </div>
+</section>
+
+<section id="mission" class="sec" style="border-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Missions on a map</div>
+      <h2>Give It a Destination.</h2>
+      <p class="lead">A mission is a tap on a map. These are real screenshots from Auto-Zero's mission planner, on a park trail during field trials.</p>
+    </div>
+    <div class="mission">
+      <ol class="steps">
+        <li><div class="num">1</div><div><h3>Tap where it should go</h3><p>Pick the destination on the map. Add waypoints if you want it to take a particular way.</p></div></li>
+        <li><div class="num">2</div><div><h3>It plans the route</h3><p>The route follows mapped sidewalks, footpaths and trails, not the road. Every street crossing on the way is marked before you start.</p></div></li>
+        <li><div class="num">3</div><div><h3>Press start and set the pace</h3><p>It steers the whole route itself: keeping to its side, going around what's in the way and coming back to its line.</p></div></li>
+        <li><div class="num">4</div><div><h3>It hands back at crossings</h3><p>At a street crossing it stops and hands control to you. Take it across, tap "Crossed", and it carries on by itself.</p></div></li>
+        <li><div class="num">5</div><div><h3>Follow it live</h3><p>The map shows where it is, how far it has gone, how far is left and how close it is to the route line, on a phone or laptop.</p></div></li>
+        <li><div class="num">6</div><div><h3>It arrives</h3><p>At the destination it stops and hands back. Cancel at any point and it hands back straight away.</p></div></li>
+      </ol>
+      <div class="mapcard">
+        <div class="seg" role="group" aria-label="Mission planner view">
+          <button type="button" data-map="plan" aria-pressed="true">Planned route</button>
+          <button type="button" data-map="drive" aria-pressed="false">On the way</button>
+        </div>
+        <div class="mapbox">
+          <img id="map-plan" src="/images/autozero/map_plan.jpg" alt="Mission planner: a route planned along a park trail, with one waypoint and a finish flag" loading="lazy">
+          <img id="map-drive" src="/images/autozero/map_drive.jpg" alt="Mission planner during the drive: the land drone part-way along the planned route" loading="lazy" hidden>
+        </div>
+        <div class="stats" id="map-stats-plan">
+          <div class="stat"><b>250 m</b><span>along the trail</span></div>
+          <div class="stat"><b>1</b><span>waypoint</span></div>
+          <div class="stat"><b>0</b><span>street crossings</span></div>
+        </div>
+        <div class="stats" id="map-stats-drive" hidden>
+          <div class="stat"><b>157 m</b><span>done</span></div>
+          <div class="stat"><b>93 m</b><span>left</span></div>
+          <div class="stat"><b>On line</b><span>following the route</span></div>
+        </div>
+        <div class="legend"><span><i style="background:#3b82f6"></i>Planned route</span><span><i style="background:#14b8a6"></i>Mapped paths</span><span><i style="background:#f472b6"></i>Where it drove</span></div>
+        <p class="mapnote">Real planner, real park drive (field trial, December 2026). Imagery © Esri, Maxar, Earthstar Geographics · Paths © OpenStreetMap contributors.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="watch" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Real footage · self-driving mode</div>
+      <h2>Watch It Drive.</h2>
+      <p class="lead">Eight moments from field trials, filmed while Auto-Zero was driving itself: three from the side, five through its own camera. Pick one to play.</p>
+    </div>
+    <div class="player">
+      <div>
+        <div class="screen">
+          <video id="pv" muted loop playsinline preload="none" aria-label=""></video>
+          <div class="chip" id="pv-chip"><span class="dot"></span><span id="pv-chip-t">Self-driving</span></div>
+        </div>
+        <div class="now" aria-live="polite">
+          <h3 id="pv-title"></h3>
+          <p id="pv-text"></p>
+          <div class="out" id="pv-out"></div>
+        </div>
+      </div>
+      <div>
+        <div class="tabs" role="group" aria-label="Choose footage">
+          <button type="button" data-tab="eyes" aria-pressed="true">Through its eyes · 5</button>
+          <button type="button" data-tab="side" aria-pressed="false">From the side · 3</button>
+        </div>
+        <ul class="clips" id="clips"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="handles" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">What it handles</div>
+      <h2>Real Sidewalks Aren't Empty.</h2>
+      <p class="lead">What Auto-Zero runs into on real paths, and what it does about it. Everything with a clip was filmed in field trials.</p>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Situation</th><th>What Auto-Zero does</th><th>Seen in trials</th></tr></thead>
+      <tbody>
+        <tr><td>A car parked across the sidewalk</td><td>Spots it from about 2.5 m away, curves out onto the driveway apron, passes with room to spare and carries on along the sidewalk. No takeover.</td><td><button class="proof" data-clip="sedan">▶ Watch</button></td></tr>
+        <tr><td>A person walking on the path</td><td>Passes on the clear side with room to spare.</td><td><a class="proof" href="#log">Trial log</a></td></tr>
+        <tr><td>A pale repair patch in the concrete</td><td>Not fooled by it. Holds its line straight through.</td><td><button class="proof" data-clip="patch">▶ Watch</button></td></tr>
+        <tr><td>A gutter lid or cover</td><td>Flat things aren't obstacles: it keeps its course and drives over.</td><td><button class="proof" data-clip="gutter">▶ Watch</button></td></tr>
+        <tr><td>Drifting onto the grass edge</td><td>Notices, steers itself back onto the sidewalk and returns to its line.</td><td><button class="proof" data-clip="recover">▶ Watch</button></td></tr>
+        <tr><td>Bends and S-curves</td><td>Follows the curve of the path on its own.</td><td><button class="proof" data-clip="curve">▶ Watch</button></td></tr>
+        <tr><td>Shade, leaves and tree cover</td><td>Holds its line through changing light on a leafy sidewalk.</td><td><button class="proof" data-clip="scenic">▶ Watch</button></td></tr>
+        <tr><td>A street crossing on the route</td><td>Stops and hands back to you, then carries on once you've taken it across.</td><td><a class="proof" href="#mission">Mission planner</a></td></tr>
+        <tr><td>Something suddenly too close</td><td>Brakes, and continues by itself once the way is clear.</td><td><span class="proof flat">Built in</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="log" class="sec">
+  <div class="wrap logwrap">
+    <div class="sec-head" style="margin:0">
+      <div class="kicker">From the trial log</div>
+      <h2>Every Decision, Written Down.</h2>
+      <p class="lead">Auto-Zero logs each pass, recovery and stop as it happens, with what it saw at that moment. Every drive becomes a lesson for the next one.</p>
+      <p class="lead" style="color:#d3d8df">These lines are from its real log of one afternoon's field trial, December 5, 2026.</p>
+    </div>
+    <div class="log" role="region" aria-label="Trial log, December 5, 2026">
+      <div class="bar"><span>Trial log · Dec 5, 2026</span><span>local time</span></div>
+      <ol>
+        <li><span class="t">13:32:53</span><span class="k">RECOVER</span><span class="d">path lost · steering back onto the sidewalk</span></li>
+        <li><span class="t">14:43:44</span><span class="k c">CO-PILOT</span><span class="d">on · steering itself</span></li>
+        <li><span class="t">14:59:28</span><span class="k o">OBSTACLE</span><span class="d">car across the path · 2.45 m ahead</span></li>
+        <li><span class="t">14:59:30</span><span class="k">AVOID</span><span class="d">room on the driveway apron · steering left</span></li>
+        <li><span class="t">14:59:36</span><span class="k">PASSING</span><span class="d">car 0.85 m to the right · no takeover</span></li>
+        <li><span class="t">15:03:22</span><span class="k">PASS</span><span class="d">person on the path · passing on the right</span></li>
+        <li><span class="t">15:30:52</span><span class="k">RECOVER</span><span class="d">path lost · steering back on</span></li>
+        <li><span class="t">15:40:44</span><span class="k">RECOVER</span><span class="d">back onto the sidewalk</span></li>
+        <li><span class="t">15:55:57</span><span class="k c">CO-PILOT</span><span class="d">on · steering itself</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="control" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">You stay in control</div>
+      <h2>Self-Driving, Not Unsupervised.</h2>
+    </div>
+    <div class="cards3">
+      <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><h3>Watch it live, from anywhere</h3><p>Its position, the route, how far is done and how far is left, on a phone or a laptop, wherever you are.</p></div>
+      <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v8"/><path d="M14 11.5V6a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7.5-6.5 7.5-3 0-4.6-1.8-6-4.2L3.2 14a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg><h3>Take over with one touch</h3><p>The moment you touch the controls, it hands the wheel back. No menus, no delay.</p></div>
+      <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><h3>It hands back on its own</h3><p>At every street crossing and at the destination, it stops and gives control back to you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="fits" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Where it fits</div>
+      <h2>Same Route. Every Time.</h2>
+    </div>
+    <div class="fits">
+      <div><h3>Patrol Routes</h3><p>Campuses, parks and perimeters, covered on schedule.</p></div>
+      <div><h3>Site Walk-Downs</h3><p>Construction and industrial yards, checked without the walk.</p></div>
+      <div><h3>Right-of-Way Checks</h3><p>Utility and pipeline paths, seen up close.</p></div>
+      <div><h3>Repeat Inspections</h3><p>The same look, from the same spots, every day.</p></div>
+    </div>
+    <div class="strip" style="margin-top:44px" aria-label="Out on the trail">
+      <img src="/images/autozero/az_on_path.jpg" alt="Shool Auto-Zero on a park path" loading="lazy">
+      <img src="/images/autozero/az_sunset_path.jpg" alt="Shool Auto-Zero on a park path at sunset" loading="lazy">
+      <img src="/images/autozero/az_head_on.jpg" alt="Shool Auto-Zero head-on, coming down the trail" loading="lazy">
+      <img src="/images/autozero/az_autumn_path.jpg" alt="Shool Auto-Zero on a park path in autumn" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div><h2>See Auto-Zero Drive Itself.</h2><p>Tell us about your route, and we'll show you what it can do.</p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="/zero#contact">Request a Demo</a><a class="btn btn-ghost" href="/zero">Meet Shool-ZERO</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Land drones for a more resilient world.</span>
+    <span>Rochester, MI, USA · nishant@shoolrobotics.com · © 2026 Shool Robotics</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var V = '/images/autozero/';
+  var CLIPS = {
+    eyes: [
+      {id: 'sedan', f: 'rv_sedan', t: 'A car across the sidewalk', s: 'A parked sedan blocks the path at a driveway.', o: 'Steered around it. No takeover.', d: 'Spots it about 2.5 m out, curves onto the driveway apron and passes with room to spare.', fit: true},
+      {id: 'patch', f: 'rv_patch', t: 'Not fooled by a pale patch', s: 'A big repaired patch in the concrete.', o: 'Held its line straight through.', d: 'Patches like this used to make it swerve. Now it drives straight through.', fit: true},
+      {id: 'gutter', f: 'rv_gutter', t: 'Rolls over the gutter lid', s: 'A flat lid in the sidewalk.', o: 'Kept its course.', d: 'A flat lid is not an obstacle, so it keeps its course and drives right over it.', fit: true},
+      {id: 'recover', f: 'rv_recover', t: 'Back on the path by itself', s: 'Drifting onto the grass edge.', o: 'Steered itself back on.', d: 'When it drifts onto the grass edge, it notices and steers itself back onto the sidewalk.', fit: true},
+      {id: 'scenic', f: 'rv_scenic', t: 'Calm under the trees', s: 'A long, leafy stretch of sidewalk.', o: 'Steady the whole way.', d: 'Shade, leaves and changing light, holding its line the whole way.', fit: true}
+    ],
+    side: [
+      {id: 'curve', f: 'curve', t: 'Follows the curve', s: 'An S-bend in the sidewalk.', o: 'Traced it on its own.', d: 'It traces an S-bend in the sidewalk by itself.'},
+      {id: 'straight', f: 'straight', t: 'Holds its line', s: 'A long straight run.', o: 'Steady on the path the whole way.', d: 'A long straight run, steady on its side of the path.'},
+      {id: 'bend', f: 'bend', t: 'Takes the bend', s: 'A corner, then up the path.', o: 'Round the corner by itself.', d: 'Around the corner and up the path, all by itself.'}
+    ]
+  };
+  function play(v) { v.muted = true; v.defaultMuted = true; v.playsInline = true; var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); }
+  var hero = document.querySelector('video[data-hero]'); if (hero) play(hero);
+
+  // map toggle
+  var segBtns = document.querySelectorAll('.seg button');
+  function showMap(k) {
+    segBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.map === k)); });
+    document.getElementById('map-plan').hidden = k !== 'plan';
+    document.getElementById('map-drive').hidden = k !== 'drive';
+    document.getElementById('map-stats-plan').hidden = k !== 'plan';
+    document.getElementById('map-stats-drive').hidden = k !== 'drive';
+  }
+  segBtns.forEach(function (b) { b.addEventListener('click', function () { showMap(b.dataset.map); }); });
+
+  // player
+  var pv = document.getElementById('pv'), list = document.getElementById('clips');
+  var tab = 'eyes', cur = null, visible = false;
+  function find(id) { var r = null; ['eyes', 'side'].forEach(function (k) { CLIPS[k].forEach(function (c) { if (c.id === id) r = {c: c, k: k}; }); }); return r; }
+  function renderList() {
+    list.innerHTML = '';
+    CLIPS[tab].forEach(function (c) {
+      var li = document.createElement('li');
+      var b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-current', String(cur && cur.id === c.id));
+      b.innerHTML = '<img src="' + V + c.f + '_poster.jpg" alt="" loading="lazy"><div><b></b><span></span></div>';
+      b.querySelector('b').textContent = c.t; b.querySelector('span').textContent = c.s;
+      b.addEventListener('click', function () { select(c.id, true); });
+      li.appendChild(b); list.appendChild(li);
+    });
+    document.querySelectorAll('.tabs button').forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.tab === tab)); });
+  }
+  function select(id, user) {
+    var f = find(id); if (!f) return;
+    cur = f.c; tab = f.k;
+    pv.className = f.c.fit ? 'fit' : '';
+    pv.poster = V + f.c.f + '_poster.jpg';
+    pv.setAttribute('aria-label', f.c.t);
+    pv.dataset.src = V + f.c.f + '.mp4';
+    if (user || visible) { pv.src = pv.dataset.src; play(pv); } else { pv.removeAttribute('src'); pv.load(); }
+    document.getElementById('pv-chip-t').textContent = f.k === 'eyes' ? "Land drone's view · Self-driving" : 'Self-driving';
+    document.getElementById('pv-title').textContent = f.c.t;
+    document.getElementById('pv-text').textContent = f.c.d;
+    document.getElementById('pv-out').textContent = f.c.o;
+    renderList();
+  }
+  document.querySelectorAll('.tabs button').forEach(function (t) {
+    t.addEventListener('click', function () { tab = t.dataset.tab; select(CLIPS[tab][0].id, true); });
+  });
+  document.querySelectorAll('.proof[data-clip]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      select(b.dataset.clip, true);
+      document.getElementById('watch').scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  });
+  select('sedan', false);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        visible = e.isIntersecting;
+        if (visible) { if (!pv.getAttribute('src')) pv.src = pv.dataset.src; play(pv); }
+        else if (!pv.paused) pv.pause();
+      });
+    }, {threshold: 0.35}).observe(pv);
+  } else { pv.src = pv.dataset.src; play(pv); }
+})();
+</script>
+</body>
+</html>
