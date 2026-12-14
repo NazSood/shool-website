@@ -169,14 +169,17 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
 
 /* live tests: mission + map side by side */
 .lt-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.lt-pane{position:relative;margin:0;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#05080d;border:1px solid #1e2733}
+.lt-pane{position:relative;margin:0;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background-color:#05080d;border:1px solid #1e2733}
 .lt-pane video,.lt-pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lt-pane img[hidden]{display:none}
+.lt-sp{background-image:url(/images/autozero/lt_posters.webp);background-size:300% 500%;background-repeat:no-repeat}
+.lt-th{display:block;width:120px;height:60px;border-radius:5px;background-image:url(/images/autozero/lt_thumbs.webp);background-size:100% 600%;background-repeat:no-repeat}
 .lt-tl{position:absolute;top:12px;left:12px}
 .lt-hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}
 .lt-hud span{background:rgba(10,14,23,.82);border-radius:6px;padding:6px 10px;font-size:13px;color:#c4cad4}
 .lt-hud b{color:#fff;font-size:15px}
 .lt-seg{position:absolute;top:10px;right:10px;margin:0}
+.lt-seg[hidden]{display:none}
 .lt-seg button{padding:6px 10px;font-size:12px}
 .lt-now{margin-top:18px;display:flex;flex-direction:column;gap:6px;max-width:860px}
 .lt-tags{display:flex;gap:8px;flex-wrap:wrap}
@@ -189,7 +192,7 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
 .lt-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:8px;border-radius:8px;border:1px solid #1e2733;background:#0d1420}
 .lt-list button:hover{border-color:#3a4658}
 .lt-list button[aria-current="true"]{border-color:#dd6b2f;background:rgba(221,107,47,.08)}
-.lt-list img{width:120px;height:60px;object-fit:cover;border-radius:5px}
+
 .lt-list b{display:block;font-size:14.5px;margin-bottom:2px}
 .lt-list span{color:#9aa3b2;font-size:12.5px;line-height:1.35}
 .lt-legend{margin-top:18px}
@@ -197,7 +200,7 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
 .lt-com-h{font-size:clamp(22px,2.6vw,28px);font-weight:800;margin:8px 0 24px}
 .lt-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .lt-steps li{background:#0d1420;border:1px solid #1e2733;border-radius:12px;padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px}
-.lt-media{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#05080d;margin-bottom:6px}
+.lt-media{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background-color:#05080d;margin-bottom:6px}
 .lt-media video,.lt-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lt-arr{position:absolute;left:10px;bottom:10px}
 .lt-steps h4{margin:0;font-size:18px;font-weight:800}
@@ -327,11 +330,11 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
       <p class="lead">Real missions from our live tests. On the left, the land drone on the trail. On the right, the same mission on the map, replayed from Auto-Zero's own log: the route it was given, where it drove, and the moment it turned. Both run on the same clock.</p>
     </div>
     <div class="lt-pair" id="lt-pair">
-      <figure class="lt-pane">
+      <figure class="lt-pane lt-sp" id="lt-pv">
         <video id="lt-v" muted playsinline preload="none" aria-label=""></video>
         <div class="chip lt-tl"><span class="dot"></span>Filmed live</div>
       </figure>
-      <figure class="lt-pane">
+      <figure class="lt-pane lt-sp" id="lt-pm">
         <video id="lt-m" muted playsinline preload="none" aria-label=""></video>
         <img id="lt-s" alt="" hidden>
         <div class="chip lt-tl"><span class="dot"></span><span id="lt-state">Mission map</span></div>
@@ -357,13 +360,13 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
       <h3 class="lt-com-h">Set Up on the Spot. Closed Out on the Map.</h3>
       <ol class="lt-steps">
         <li>
-          <div class="lt-media"><video id="lt-plan" src="/images/autozero/lt_plan.mp4" poster="/images/autozero/lt_plan.webp" muted loop playsinline preload="none" aria-label="Mission page: five stops tapped around a street corner, then the route drawn along the sidewalk"></video></div>
+          <div class="lt-media lt-sp" style="background-position:0% 100%"><video id="lt-plan" src="/images/autozero/lt_plan.mp4" muted loop playsinline preload="none" aria-label="Mission page: five stops tapped around a street corner, then the route drawn along the sidewalk"></video></div>
           <div class="num">1</div><h4>Tap the stops</h4>
           <p>Standing next to it, tap the stops on the mission page. The route snaps to the mapped sidewalk and shows its length and any street crossings before it moves.</p>
           <span class="lt-fact">Dec 13, 5:09 pm · 5 stops · 15 m · no street crossings</span>
         </li>
         <li>
-          <div class="lt-media"><img src="/images/autozero/lt_commission.webp" alt="Auto-Zero setting off along the sidewalk toward the corner" loading="lazy"></div>
+          <div class="lt-media lt-sp" style="background-position:0% 50%" role="img" aria-label="Auto-Zero setting off along the sidewalk toward the corner"></div>
           <div class="num">2</div><h4>Hold the throttle. It steers.</h4>
           <p>Keep a hand on the throttle and it drives the route by itself, turns at the corner on its own and keeps to the sidewalk. Touch the stick and you're driving.</p>
           <span class="lt-fact">Same mission · turned the corner by itself</span>
@@ -632,15 +635,17 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
     M.forEach(function (c) {
       var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
       b.setAttribute('aria-current', String(cur && cur.id === c.id));
-      b.innerHTML = '<img src="' + V + 'lt_' + c.id + '_thumb.webp" alt="" loading="lazy"><div><b></b><span></span></div>';
-      b.querySelector('b').textContent = c.t; b.querySelector('span').textContent = c.when + ' · ' + c.where;
+      b.innerHTML = '<span class="lt-th" style="background-position:0 ' + (M.indexOf(c) * 20) + '%"></span><div><b></b><span></span></div>';
+      b.querySelector('b').textContent = c.t; b.querySelector('div span').textContent = c.when + ' · ' + c.where;
       b.addEventListener('click', function () { select(c.id, true); });
       li.appendChild(b); list.appendChild(li);
     });
   }
   function select(id, user) {
     cur = find(id); stop();
-    dv.poster = V + 'lt_' + cur.id + '.webp'; dm.poster = V + 'lt_' + cur.id + '_map.webp';
+    var ti = M.indexOf(cur) * 2;
+    document.getElementById('lt-pv').style.backgroundPosition = ((ti % 3) * 50) + '% ' + (Math.floor(ti / 3) * 25) + '%';
+    document.getElementById('lt-pm').style.backgroundPosition = (((ti + 1) % 3) * 50) + '% ' + (Math.floor((ti + 1) / 3) * 25) + '%';
     dv.dataset.src = V + 'lt_' + cur.id + '.mp4'; dm.dataset.src = V + 'lt_' + cur.id + '_map.mp4';
     dv.removeAttribute('src'); dm.removeAttribute('src'); dv.load(); dm.load();
     dv.setAttribute('aria-label', cur.t + ', filmed live'); dm.setAttribute('aria-label', cur.t + ', mission map replay');
