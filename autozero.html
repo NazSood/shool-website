@@ -166,6 +166,46 @@ header{border-bottom:1px solid #1e2733}
 footer{border-top:1px solid #1e2733}
 footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#9aa3b2;font-size:14px}
 @media (max-width:600px){.wrap,.hdr,.hero .in{padding-left:20px;padding-right:20px}.sec{padding:60px 0}}
+
+/* live tests: mission + map side by side */
+.lt-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lt-pane{position:relative;margin:0;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#05080d;border:1px solid #1e2733}
+.lt-pane video,.lt-pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lt-pane img[hidden]{display:none}
+.lt-tl{position:absolute;top:12px;left:12px}
+.lt-hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}
+.lt-hud span{background:rgba(10,14,23,.82);border-radius:6px;padding:6px 10px;font-size:13px;color:#c4cad4}
+.lt-hud b{color:#fff;font-size:15px}
+.lt-seg{position:absolute;top:10px;right:10px;margin:0}
+.lt-seg button{padding:6px 10px;font-size:12px}
+.lt-now{margin-top:18px;display:flex;flex-direction:column;gap:6px;max-width:860px}
+.lt-tags{display:flex;gap:8px;flex-wrap:wrap}
+.lt-tags span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9aa3b2;border:1px solid #2a3443;border-radius:999px;padding:4px 10px}
+.lt-tags span:empty{display:none}
+.lt-now h3{font-size:22px;font-weight:800}
+.lt-now p{margin:0;color:#aab2c0;font-size:16px;line-height:1.55}
+.lt-now .out{color:#d3d8df;font-size:14px;font-weight:700}
+.lt-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lt-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:8px;border-radius:8px;border:1px solid #1e2733;background:#0d1420}
+.lt-list button:hover{border-color:#3a4658}
+.lt-list button[aria-current="true"]{border-color:#dd6b2f;background:rgba(221,107,47,.08)}
+.lt-list img{width:120px;height:60px;object-fit:cover;border-radius:5px}
+.lt-list b{display:block;font-size:14.5px;margin-bottom:2px}
+.lt-list span{color:#9aa3b2;font-size:12.5px;line-height:1.35}
+.lt-legend{margin-top:18px}
+.lt-com{margin-top:56px;padding-top:40px;border-top:1px solid #1e2733}
+.lt-com-h{font-size:clamp(22px,2.6vw,28px);font-weight:800;margin:8px 0 24px}
+.lt-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lt-steps li{background:#0d1420;border:1px solid #1e2733;border-radius:12px;padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px}
+.lt-media{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#05080d;margin-bottom:6px}
+.lt-media video,.lt-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lt-arr{position:absolute;left:10px;bottom:10px}
+.lt-steps h4{margin:0;font-size:18px;font-weight:800}
+.lt-steps p{margin:0;color:#aab2c0;font-size:15px;line-height:1.55}
+.lt-steps .num{width:30px;height:30px;font-size:14px}
+.lt-fact{color:#7d8796;font-size:13px}
+@media (max-width:900px){.lt-list{grid-template-columns:1fr 1fr}.lt-steps{grid-template-columns:1fr}.lt-media{aspect-ratio:4/3}}
+@media (max-width:700px){.lt-pair{grid-template-columns:1fr}.lt-list{grid-template-columns:1fr}.lt-seg{top:auto;bottom:54px;right:10px}.lt-hud span{font-size:12px;padding:5px 8px}}
 </style>
 </head>
 <body>
@@ -177,7 +217,7 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
     <a href="/" style="display:inline-flex;align-items:center;gap:8px;color:#9aa3b2;font-size:14px;font-weight:600"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M13 8H3M7 4L3 8l4 4"/></svg>All land drones</a>
   </div>
   <nav>
-    <a class="nav-link" href="#mission">Missions</a><a class="nav-link" href="#watch">Watch It Drive</a><a class="nav-link" href="#handles">What It Handles</a><a class="nav-link" href="#control">Drive &amp; Control</a><a class="nav-link" href="#fits">Where It Fits</a>
+    <a class="nav-link" href="#mission">Missions</a><a class="nav-link" href="#watch">Watch It Drive</a><a class="nav-link" href="#tests">Live Tests</a><a class="nav-link" href="#handles">What It Handles</a><a class="nav-link" href="#control">Drive &amp; Control</a><a class="nav-link" href="#fits">Where It Fits</a>
     <a class="btn" href="/zero#contact" style="padding:12px 22px">Request a Demo</a>
   </nav>
 </div>
@@ -275,6 +315,66 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
         </div>
         <ul class="clips" id="clips"></ul>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="tests" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Live tests · December 2026</div>
+      <h2>Mission and Map, Side by Side.</h2>
+      <p class="lead">Real missions from our live tests. On the left, the land drone on the trail. On the right, the same mission on the map, replayed from Auto-Zero's own log: the route it was given, where it drove, and the moment it turned. Both run on the same clock.</p>
+    </div>
+    <div class="lt-pair" id="lt-pair">
+      <figure class="lt-pane">
+        <video id="lt-v" muted playsinline preload="none" aria-label=""></video>
+        <div class="chip lt-tl"><span class="dot"></span>Filmed live</div>
+      </figure>
+      <figure class="lt-pane">
+        <video id="lt-m" muted playsinline preload="none" aria-label=""></video>
+        <img id="lt-s" alt="" hidden>
+        <div class="chip lt-tl"><span class="dot"></span><span id="lt-state">Mission map</span></div>
+        <div class="lt-hud" id="lt-hud"><span><b id="lt-done">0 m</b> done</span><span><b id="lt-left">0 m</b> to go</span></div>
+        <div class="seg lt-seg" id="lt-seg" role="group" aria-label="Map view" hidden>
+          <button type="button" data-v="replay" aria-pressed="true">Replay</button>
+          <button type="button" data-v="shot" aria-pressed="false">Real screenshot</button>
+        </div>
+      </figure>
+    </div>
+    <div class="lt-now" aria-live="polite">
+      <div class="lt-tags"><span id="lt-when"></span><span id="lt-where"></span><span id="lt-len"></span></div>
+      <h3 id="lt-title"></h3>
+      <p id="lt-text"></p>
+      <div class="out" id="lt-out"></div>
+    </div>
+    <ul class="lt-list" id="lt-list" aria-label="Choose a mission"></ul>
+    <div class="legend lt-legend"><span><i style="background:#3b82f6"></i>Planned route</span><span><i style="background:#f472b6"></i>Where it drove</span><span><i style="background:#14b8a6"></i>Mapped paths</span><span><i style="background:#dd6b2f"></i>Finish</span></div>
+    <p class="mapnote">Replays are drawn from Auto-Zero's own GPS log and each mission's planned route; the real screenshots are the mission page on the day. Street-corner maps are cropped close and darkened away from the route. Imagery © Esri, Maxar, Earthstar Geographics · Paths © OpenStreetMap contributors.</p>
+
+    <div class="lt-com">
+      <div class="kicker">Mission commissioning</div>
+      <h3 class="lt-com-h">Set Up on the Spot. Closed Out on the Map.</h3>
+      <ol class="lt-steps">
+        <li>
+          <div class="lt-media"><video id="lt-plan" src="/images/autozero/lt_plan.mp4" poster="/images/autozero/lt_plan.jpg" muted loop playsinline preload="none" aria-label="Mission page: five stops tapped around a street corner, then the route drawn along the sidewalk"></video></div>
+          <div class="num">1</div><h4>Tap the stops</h4>
+          <p>Standing next to it, tap the stops on the mission page. The route snaps to the mapped sidewalk and shows its length and any street crossings before it moves.</p>
+          <span class="lt-fact">Dec 13, 5:09 pm · 5 stops · 15 m · no street crossings</span>
+        </li>
+        <li>
+          <div class="lt-media"><img src="/images/autozero/lt_commission.jpg" alt="Auto-Zero setting off along the sidewalk toward the corner" loading="lazy"></div>
+          <div class="num">2</div><h4>Hold the throttle. It steers.</h4>
+          <p>Keep a hand on the throttle and it drives the route by itself, turns at the corner on its own and keeps to the sidewalk. Touch the stick and you're driving.</p>
+          <span class="lt-fact">Same mission · turned the corner by itself</span>
+        </li>
+        <li>
+          <div class="lt-media"><img src="/images/autozero/lt_park2_shot.jpg" alt="Real mission page screenshot: the land drone at the end of its route on a park trail" loading="lazy"><div class="chip lt-arr"><span class="dot" style="background:#3fbf6f;box-shadow:0 0 0 3px rgba(63,191,111,.25)"></span>Arrived · 55 m</div></div>
+          <div class="num">3</div><h4>Arrived. Mission closed.</h4>
+          <p>At the finish it stops by itself and hands back to you. The mission page marks it Arrived, with the distance driven, from anywhere you're watching.</p>
+          <span class="lt-fact">Dec 11, 4:05 pm · real mission page screenshot</span>
+        </li>
+      </ol>
     </div>
   </div>
 </section>
@@ -479,5 +579,87 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
   } else { pv.src = pv.dataset.src; play(pv); }
 })();
 </script>
+<script>
+(function () {
+  var V = '/images/autozero/';
+  var TL = {"park1":{"s":[[0.0,"Junction ahead \u00b7 turning right"],[6.0,"Turning right by itself"],[9.4,"Steering itself"]],"dl":[[11,30],[11,30],[11,30],[12,29],[12,29],[13,28],[13,28],[13,28],[13,28],[13,28],[13,28],[14,27],[14,27],[15,26],[15,26],[15,26],[15,26],[15,26],[16,25],[16,25],[16,25],[17,24],[17,24],[17,24]],"len":41},"park2":{"s":[[0.0,"Junction ahead \u00b7 turning left"],[9.8,"Turning left by itself"],[13.8,"Steering itself"]],"dl":[[36,20],[37,20],[37,20],[37,20],[38,19],[38,19],[38,19],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[38,18],[39,18],[39,18],[39,18],[40,17],[40,17],[40,17]],"len":57},"corner_stop":{"s":[[0.0,"Steering itself"],[15.8,"Arrived \u00b7 destination reached"]],"dl":[[10,6],[11,6],[11,5],[11,5],[12,4],[12,4],[12,4],[13,4],[13,3],[14,3],[14,3],[14,2],[14,2],[15,2],[15,1],[16,1],[16,0],[16,0]],"len":16},"commission":{"s":[[0.0,"Steering itself"],[6.0,"Junction ahead \u00b7 turning right"],[14.4,"Turning right by itself"],[18.4,"Steering itself"]],"dl":[[1,14],[2,13],[2,13],[2,13],[3,12],[3,12],[3,12],[4,11],[4,11],[4,10],[4,10],[5,10],[5,9],[8,7],[8,7],[8,7],[8,7],[8,7],[8,6],[8,6],[9,6]],"len":15},"dusk_left":{"s":[[0.0,"Junction ahead \u00b7 turning left"],[8.4,"Turning left by itself"],[11.8,"Steering itself"],[29.8,"Arrived \u00b7 destination reached"]],"dl":[[3,10],[4,10],[4,10],[4,9],[5,9],[5,8],[5,8],[6,8],[6,8],[6,7],[7,7],[7,7],[7,7],[7,7],[7,7],[7,7],[7,7],[7,7],[9,5],[9,4],[10,4],[10,4],[10,3],[11,3],[11,3],[11,2],[12,2],[12,2],[12,1],[13,1],[13,0]],"len":14},"dusk_right":{"s":[[0.0,"Junction ahead \u00b7 turning right"],[6.4,"Turning right by itself"],[10.6,"Steering itself"],[20.8,"Arrived \u00b7 destination reached"]],"dl":[[3,9],[4,8],[4,8],[4,8],[4,7],[5,7],[5,6],[7,5],[7,5],[7,5],[7,4],[8,4],[8,4],[8,3],[9,3],[9,3],[9,2],[10,2],[10,2],[10,1],[11,1],[11,0]],"len":12}};
+  var M = [
+    {id: 'park1', when: 'Dec 11 · 3:56 pm', where: 'Lakeside park trail', t: 'Right at the shelter, by itself', d: 'A 41 m mission along a park trail. At the junction by the shelter it turns right on its own and carries on down the trail to the finish.', o: 'Turned by itself · arrived', shot: 'Real mission page at arrival · 4:00 pm'},
+    {id: 'park2', when: 'Dec 11 · 4:03 pm', where: 'Lakeside park trail', t: 'Back the other way, left at the junction', d: 'The next mission runs the trail back the other way: 57 m with a right and a left junction. Here it takes the left by itself and heads up the trail to the finish.', o: 'Both junctions turned by itself · arrived', shot: 'Real mission page at arrival · 4:05 pm'},
+    {id: 'corner_stop', when: 'Dec 13 · 4:59 pm', where: 'Street corner', t: 'Pulls up at the finish, by itself', d: 'A 16 m sidewalk mission round a street corner. Past the corner it heads straight for its destination and stops there by itself.', o: 'Arrived · stopped by itself'},
+    {id: 'commission', when: 'Dec 13 · 5:09 pm', where: 'Street corner', t: 'Set on the spot, then round the corner', d: 'Set up right there on the sidewalk with a few taps on the mission page: 15 m, no street crossings. Then it drives off and takes the right-hand corner by itself.', o: 'Turned the corner by itself · arrived'},
+    {id: 'dusk_left', when: 'Dec 13 · 5:17 pm', where: 'Street corner · after sunset', t: 'Left-hand corner after sunset', d: 'The sun is down and its lights are on. It reaches the corner, turns left by itself and drives on to the finish.', o: 'Turned by itself · arrived'},
+    {id: 'dusk_right', when: 'Dec 13 · 5:22 pm', where: 'Street corner · after sunset', t: 'Right-hand corner in the last light', d: 'Right at the corner by itself, then straight on to the finish with its headlight on the sidewalk.', o: 'Turned by itself · arrived'}
+  ];
+  var dv = document.getElementById('lt-v'), dm = document.getElementById('lt-m'), ds = document.getElementById('lt-s');
+  var list = document.getElementById('lt-list'), seg = document.getElementById('lt-seg'), hudBox = document.getElementById('lt-hud');
+  var stEl = document.getElementById('lt-state'), dEl = document.getElementById('lt-done'), lEl = document.getElementById('lt-left');
+  if (!dv || !dm) return;
+  var cur = null, visible = false, raf = 0, view = 'replay';
+  function play(v) { v.muted = true; v.defaultMuted = true; v.playsInline = true; var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); }
+  function find(id) { for (var i = 0; i < M.length; i++) if (M[i].id === id) return M[i]; return M[0]; }
+  function hud(t) {
+    var tl = TL[cur.id]; if (!tl) return;
+    var s = tl.s[0][1];
+    for (var i = 0; i < tl.s.length; i++) { if (tl.s[i][0] <= t + 0.05) s = tl.s[i][1]; else break; }
+    var k = Math.max(0, Math.min(tl.dl.length - 1, Math.floor(t)));
+    if (view === 'replay') stEl.textContent = s;
+    dEl.textContent = tl.dl[k][0] + ' m'; lEl.textContent = tl.dl[k][1] + ' m';
+  }
+  function tick() {
+    if (!dv.paused && dm.readyState >= 2) {
+      var dt = dm.currentTime - dv.currentTime;
+      if (Math.abs(dt) > 0.3) dm.currentTime = dv.currentTime;
+      else dm.playbackRate = dt > 0.05 ? 0.96 : (dt < -0.05 ? 1.04 : 1);
+      if (dm.paused && !dm.ended) play(dm);
+    }
+    hud(dv.currentTime || 0);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { if (!dv.getAttribute('src')) { dv.src = dv.dataset.src; dm.src = dm.dataset.src; } play(dv); play(dm); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  function stop() { dv.pause(); dm.pause(); cancelAnimationFrame(raf); }
+  dv.addEventListener('ended', function () { dv.currentTime = 0; dm.currentTime = 0; if (visible) { play(dv); play(dm); } });
+  function setView(v) {
+    view = v;
+    seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+    var shot = v === 'shot';
+    ds.hidden = !shot; dm.style.visibility = shot ? 'hidden' : 'visible'; hudBox.style.visibility = shot ? 'hidden' : 'visible';
+    if (shot) stEl.textContent = cur.shot; else hud(dv.currentTime || 0);
+  }
+  seg.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.v); }); });
+  function renderList() {
+    list.innerHTML = '';
+    M.forEach(function (c) {
+      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-current', String(cur && cur.id === c.id));
+      b.innerHTML = '<img src="' + V + 'lt_' + c.id + '_thumb.jpg" alt="" loading="lazy"><div><b></b><span></span></div>';
+      b.querySelector('b').textContent = c.t; b.querySelector('span').textContent = c.when + ' · ' + c.where;
+      b.addEventListener('click', function () { select(c.id, true); });
+      li.appendChild(b); list.appendChild(li);
+    });
+  }
+  function select(id, user) {
+    cur = find(id); stop();
+    dv.poster = V + 'lt_' + cur.id + '.jpg'; dm.poster = V + 'lt_' + cur.id + '_map.jpg';
+    dv.dataset.src = V + 'lt_' + cur.id + '.mp4'; dm.dataset.src = V + 'lt_' + cur.id + '_map.mp4';
+    dv.removeAttribute('src'); dm.removeAttribute('src'); dv.load(); dm.load();
+    dv.setAttribute('aria-label', cur.t + ', filmed live'); dm.setAttribute('aria-label', cur.t + ', mission map replay');
+    seg.hidden = !cur.shot; if (cur.shot) { ds.src = V + 'lt_' + cur.id + '_shot.jpg'; ds.alt = cur.shot; }
+    setView('replay');
+    document.getElementById('lt-when').textContent = cur.when; document.getElementById('lt-where').textContent = cur.where;
+    document.getElementById('lt-len').textContent = (TL[cur.id] ? TL[cur.id].len + ' m mission' : '');
+    document.getElementById('lt-title').textContent = cur.t; document.getElementById('lt-text').textContent = cur.d; document.getElementById('lt-out').textContent = cur.o;
+    hud(0); renderList();
+    if (user || visible) start();
+  }
+  select('park1', false);
+  var plan = document.getElementById('lt-plan');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) start(); else stop(); }); }, {threshold: 0.3}).observe(document.getElementById('lt-pair'));
+    if (plan) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) play(plan); else plan.pause(); }); }, {threshold: 0.3}).observe(plan);
+  } else { visible = true; start(); if (plan) play(plan); }
+})();
+</script>
+
 </body>
 </html>
