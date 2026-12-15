@@ -36,12 +36,51 @@ function readCookie(request, name) {
   return null;
 }
 
+// Video files: the static assets answer a request for PART of a file with the WHOLE file, which makes phones
+// restart a clip before it ends. For .mp4 files this Worker cuts the asked-for part out itself (2026-12-15).
+async function serveMedia(request, env) {
+  const range = request.headers.get('Range');
+  if (!range || request.method !== 'GET') {
+    const res = await env.ASSETS.fetch(request);
+    if (res.status !== 200) return res;
+    const h0 = new Headers(res.headers);
+    h0.set('Accept-Ranges', 'bytes');
+    return new Response(res.body, { status: 200, headers: h0 });
+  }
+  const full = await env.ASSETS.fetch(new Request(request.url, { method: 'GET' }));
+  if (full.status !== 200) return full;
+  const h = new Headers(full.headers);
+  h.set('Accept-Ranges', 'bytes');
+  const ifRange = request.headers.get('If-Range');
+  if (ifRange && /^(W\/)?"/.test(ifRange) && ifRange !== full.headers.get('ETag')) {
+    return new Response(full.body, { status: 200, headers: h });      // the file changed: send it whole
+  }
+  const buf = await full.arrayBuffer();
+  const size = buf.byteLength;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  let start = 0, end = size - 1, ok = !!m && (m[1] !== '' || m[2] !== '');
+  if (ok) {
+    if (m[1] === '') { start = Math.max(0, size - parseInt(m[2], 10)); }
+    else { start = parseInt(m[1], 10); if (m[2] !== '') end = Math.min(parseInt(m[2], 10), size - 1); }
+    ok = start <= end && start < size;
+  }
+  if (!ok) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size, 'Accept-Ranges': 'bytes' } });
+  }
+  h.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+  h.set('Content-Length', String(end - start + 1));
+  return new Response(buf.slice(start, end + 1), { status: 206, statusText: 'Partial Content', headers: h });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const low = url.pathname.toLowerCase();
     const route = ROUTES.find((r) => { const p = r.pub.toLowerCase(); return low === p || low.startsWith(p + '/'); });
     if (!route) {
+      if (low.endsWith('.mp4')) {
+        try { return await serveMedia(request, env); } catch (e) { return env.ASSETS.fetch(request); }
+      }
       return env.ASSETS.fetch(request);
     }
     const { pub: PUBLIC, origin: ORIGIN_BASE } = route;
