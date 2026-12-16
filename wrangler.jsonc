@@ -6,7 +6,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/ZeroMission", "/ZeroMission/*", "/AutoZeroMission", "/AutoZeroMission/*", "/shoolZeroMission", "/shoolZeroMission/*", "/zeroCEMA", "/zeroCEMA/*", "/shoolAutoZeroMission", "/shoolAutoZeroMission/*", "/fleet", "/fleet/*", "/images/autozero/*", "/images/footer-brand-video.mp4"]
+    "run_worker_first": ["/ZeroMission", "/ZeroMission/*", "/AutoZeroMission", "/AutoZeroMission/*", "/shoolZeroMission", "/shoolZeroMission/*", "/zeroCEMA", "/zeroCEMA/*", "/shoolAutoZeroMission", "/shoolAutoZeroMission/*", "/fleet", "/fleet/*", "/images/autozero/*", "/images/footer-brand-video.mp4", "/images/landing_reel.mp4"]
   },
   "vars": {
     "MISSION_ORIGIN": "https://sz-origin.shoolrobotics.com"
