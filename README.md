@@ -8,8 +8,11 @@ Live at: https://shoolrobotics.com
 
 ## Pages
 - `index.html` (/): landing page (since 2026-12-15). A contour-map hero drawn on a canvas (it rises under the
-  pointer; static for reduced motion), the two land drones, the island teaser and Request a demo. Fonts are
-  self-hosted in `fonts/` (Big Shoulders Display, Public Sans); light logo `images/logo_web.webp`.
+  pointer; static for reduced motion), the two land drones shown as video in contour-shaped frames
+  (`images/footer-brand-video.mp4`, `images/autozero/lt_dusk_left.mp4`; they play only on screen and can be paused),
+  the floating island teaser and Request a demo. Video posters and the island cut-out share one picture,
+  `images/landing_media.webp`. Fonts are self-hosted in `fonts/` (Big Shoulders Display, Public Sans); light logo
+  `images/logo_web.webp`. `footer-brand-video.mp4` goes through the Worker (wrangler.jsonc) for byte ranges.
 - `puzzle.html` (/puzzle): the 3D island entry page (the home page until 2026-12-15, unchanged): both land
   drones driving, Day/Night and the hidden rescue easter egg. Scripts `js/three.min.js`, `js/island.js`, `js/entry.js`.
 - `zero.html` (/zero): the Shool-ZERO site (the former home page, unchanged apart from the logo linking to /).
