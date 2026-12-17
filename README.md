@@ -7,17 +7,15 @@ connected to this repo — pushes to `main` auto-build and deploy.
 Live at: https://shoolrobotics.com
 
 ## Pages
-- `index.html` (/): landing page (since 2026-12-15; hero film since 2026-12-16). The hero plays an 11-second loop
-  of both land drones, `images/landing_reel.mp4` (Shool Auto-Zero, then Shool-ZERO; cut from the Auto-Zero page's
-  hero clip and `footer-brand-video.mp4`, no location metadata; its poster is a tiny picture inside index.html),
-  beside a short headline, over a contour map drawn on a canvas (it rises under the pointer). The names under the
-  film show which land drone is on screen and jump to it when clicked; the film can be paused, stops when scrolled
-  away, and reduced motion shows a still. Further down, the two land drones play in contour-shaped frames
-  (`images/footer-brand-video.mp4`, `images/autozero/lt_dusk_left.mp4`; they play only on screen and can be paused),
-  then the floating island teaser and Request a demo. Frame posters and the island cut-out share one picture,
-  `images/landing_media.webp`. Fonts are self-hosted in `fonts/` (Big Shoulders Display, Public Sans); light logo
-  `images/logo_web.webp`. `landing_reel.mp4` and `footer-brand-video.mp4` go through the Worker (wrangler.jsonc) for
-  byte ranges.
+- `index.html` (/): landing page (since 2026-12-15; hero film and shorter page since 2026-12-16). The hero plays an
+  11-second loop of both land drones, `images/landing_reel.mp4` (Shool Auto-Zero, then Shool-ZERO; cut from the
+  Auto-Zero page's hero clip and `footer-brand-video.mp4`, no location metadata; its poster is a tiny picture inside
+  index.html), beside a short headline, over a contour map drawn on a canvas (it rises under the pointer). The names
+  under the film show which land drone is on screen and jump to it when clicked; the film can be paused, stops when
+  scrolled away, and reduced motion shows a still. Below it: a short text block on each land drone linking to /zero
+  and /autozero, the origin statement, and Request a demo. The island (/puzzle) is linked from the footer. Fonts are
+  self-hosted in `fonts/` (Big Shoulders Display, Public Sans); light logo `images/logo_web.webp`. `landing_reel.mp4`
+  and `footer-brand-video.mp4` (also in the /zero footer) go through the Worker (wrangler.jsonc) for byte ranges.
 - `puzzle.html` (/puzzle): the 3D island entry page (the home page until 2026-12-15, unchanged): both land
   drones driving, Day/Night and the hidden rescue easter egg. Scripts `js/three.min.js`, `js/island.js`, `js/entry.js`.
 - `zero.html` (/zero): the Shool-ZERO site (the former home page, unchanged apart from the logo linking to /).
