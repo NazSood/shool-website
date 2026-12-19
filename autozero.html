@@ -130,13 +130,7 @@ header{border-bottom:1px solid #1e2733}
 @media (max-width:900px){.logwrap{grid-template-columns:1fr;gap:28px}}
 @media (max-width:480px){.log li{grid-template-columns:64px 1fr}.log .d{grid-column:2}}
 
-/* control */
-.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.card{background:#0d1420;border:1px solid #1e2733;border-radius:12px;padding:24px}
-.card svg{margin-bottom:14px}
-.card h3{font-size:19px;font-weight:800;margin-bottom:8px}
-.card p{margin:0;color:#aab2c0;font-size:15.5px;line-height:1.55}
-.cards4{grid-template-columns:repeat(2,1fr)}
+/* drive figure: picture beside its text */
 .drivefig{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center;margin:0 0 36px}
 .drivefig figure{margin:0}
 .drivefig img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;border:1px solid #1e2733;box-shadow:0 18px 50px rgba(0,0,0,.45)}
@@ -147,16 +141,49 @@ header{border-bottom:1px solid #1e2733}
 .drivefig li{position:relative;padding:7px 0 7px 22px;color:#d5dae2;font-size:15.5px;line-height:1.45;border-top:1px solid #1e2733}
 .drivefig li:before{content:"";position:absolute;left:2px;top:15px;width:8px;height:8px;border-radius:50%;background:#dd6b2f}
 @media (max-width:900px){.drivefig{grid-template-columns:1fr;gap:24px}}
-@media (max-width:860px){.cards3{grid-template-columns:1fr}}
 
-/* phone app */
+/* drive & control: four ways to drive, shown one at a time */
+.ways-head{display:flex;align-items:flex-end;gap:16px;margin:0 0 30px;border-bottom:1px solid #1e2733}
+.ways-tabs{display:flex;gap:4px}
+.ways-tab{-webkit-appearance:none;appearance:none;background:none;border:0;margin:0;font:inherit;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:9px;padding:12px 16px 15px;font-size:15.5px;font-weight:700;color:#9aa3b2;white-space:nowrap;border-radius:6px 6px 0 0}
+.ways-tab:hover,.ways-tab[aria-selected="true"]{color:#f5f6f8}
+.ways-tab svg{flex:none}
+.ways-tab[aria-selected="true"] svg{color:#dd6b2f}
+.ways-tab:focus-visible{outline:2px solid #dd6b2f;outline-offset:-2px}
+.ways-tab .bar{position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;overflow:hidden}
+.ways-tab[aria-selected="true"] .bar{background:#dd6b2f}
+.ways.run .ways-tab[aria-selected="true"] .bar{background:#2a3443}
+.ways .bar i{display:block;width:0;height:100%;background:#dd6b2f}
+.ways.run .ways-tab[aria-selected="true"] .bar i{animation:waysfill 7s linear forwards}
+.ways.hold .bar i{animation-play-state:paused}
+@keyframes waysfill{to{width:100%}}
+.ways-soon{margin:0 0 10px auto;padding:5px 12px;border:1px solid rgba(221,107,47,.45);border-radius:999px;background:rgba(221,107,47,.1);color:#ffb38a;font-size:12.5px;font-weight:700;white-space:nowrap}
+.ways-panels{display:grid}
+.ways-panel{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+.ways-panel.on{opacity:1;visibility:visible;transition:opacity .4s ease}
+.ways-panel:focus-visible{outline:2px solid #dd6b2f;outline-offset:8px;border-radius:10px}
+.ways-panel .drivefig{margin:0}
+.frame{border-radius:12px;overflow:hidden;background:#05080d;border:1px solid #2a3443;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.frame-bar{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:#141b27;border-bottom:1px solid #1e2733}
+.frame-bar i{flex:none;width:9px;height:9px;border-radius:50%;background:#2a3443}
+.frame-addr{flex:0 1 260px;min-width:0;margin-left:10px;height:19px;line-height:19px;padding:0 12px;border-radius:999px;background:#0a0e17;color:#7d8796;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.frame-win{display:flex;align-items:center;height:30px;padding-left:12px;background:#1b1f2a;border-bottom:1px solid #1e2733;color:#c4cad4;font-size:12px}
+.frame-win span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.frame-win b{flex:none;display:grid;place-items:center;width:40px;height:30px;color:#9aa3b2}
+.shot{display:block;aspect-ratio:1200/750;background:#0a0e17 url(/images/app_autozero.webp) no-repeat}
+.shot-browser{background-size:128.1667% 322.9333%;background-position:0.0000% 54.6651%}
+.shot-win{background-size:128.1667% 322.9333%;background-position:0.0000% 100.0000%}
+.drivefig img.ccphoto{aspect-ratio:16/9}
 .appdevs{position:relative;padding:0 44px 56px 0}
 .appdev{background:#05080d;border:1px solid #2a3443;padding:7px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .appdev-wide{border-radius:18px}
 .appdev-tall{position:absolute;right:0;bottom:0;width:25%;min-width:110px;border-radius:22px}
-.appsp{display:block;background:#0a0e17 url(/images/app_screens.webp) no-repeat}
-.appdev-wide .appsp{aspect-ratio:1200/906;border-radius:12px;background-size:128.1667% 200.883%;background-position:0% 100%}
-.appdev-tall .appsp{aspect-ratio:330/770;border-radius:15px;background-size:466.0606% 236.3636%;background-position:100% 87.0476%}
+.appsp{display:block;background:#0a0e17 url(/images/app_autozero.webp) no-repeat}
+.appdev-wide .appsp{aspect-ratio:1200/906;border-radius:12px;background-size:128.1667% 267.3289%;background-position:0.0000% 0.0000%}
+.appdev-tall .appsp{aspect-ratio:330/770;border-radius:15px;background-size:466.0606% 314.5455%;background-position:100.0000% 0.0000%}
+@media (prefers-reduced-motion:reduce){.ways-panel,.ways-panel.on{transition:none}}
+@media (max-width:820px){.ways-head{display:block;border-bottom:0}.ways-tabs{border-bottom:1px solid #1e2733}.ways-soon{display:inline-block;margin:14px 0 0}}
+@media (max-width:640px){.ways-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;border-bottom:0}.ways-tab{padding:12px 4px 14px;font-size:15px;white-space:normal;text-align:left;line-height:1.25;border-bottom:1px solid #1e2733;border-radius:0}.ways-tab .bar{left:0;right:0}}
 @media (max-width:520px){.appdevs{padding:0 18px 40px 0}.appdev-tall{min-width:92px}}
 
 /* gallery strip + fits */
@@ -220,6 +247,7 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
 @media (max-width:900px){.lt-list{grid-template-columns:1fr 1fr}.lt-steps{grid-template-columns:1fr}.lt-media{aspect-ratio:4/3}}
 @media (max-width:700px){.lt-pair{grid-template-columns:1fr}.lt-list{grid-template-columns:1fr}.lt-seg{top:auto;bottom:54px;right:10px}.lt-hud span{font-size:12px;padding:5px 8px}}
 </style>
+<noscript><style>.ways-head{display:none}.ways-panels{display:block}.ways-panel{opacity:1;visibility:visible}.ways-panel+.ways-panel{margin-top:56px}</style></noscript>
 </head>
 <body>
 
@@ -230,7 +258,7 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
     <a href="/" style="display:inline-flex;align-items:center;gap:8px;color:#9aa3b2;font-size:14px;font-weight:600"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M13 8H3M7 4L3 8l4 4"/></svg>All land drones</a>
   </div>
   <nav>
-    <a class="nav-link" href="#mission">Missions</a><a class="nav-link" href="#watch">Watch It Drive</a><a class="nav-link" href="#tests">Live Tests</a><a class="nav-link" href="#handles">What It Handles</a><a class="nav-link" href="#control">Drive &amp; Control</a><a class="nav-link" href="#app">Phone App</a><a class="nav-link" href="#fits">Where It Fits</a>
+    <a class="nav-link" href="#mission">Missions</a><a class="nav-link" href="#watch">Watch It Drive</a><a class="nav-link" href="#tests">Live Tests</a><a class="nav-link" href="#handles">What It Handles</a><a class="nav-link" href="#control">Drive &amp; Control</a><a class="nav-link" href="#fits">Where It Fits</a>
     <a class="btn" href="/zero#contact" style="padding:12px 22px">Request a Demo</a>
   </nav>
 </div>
@@ -428,14 +456,14 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
       <div class="bar"><span>Trial log · Dec 5, 2026</span><span>local time</span></div>
       <ol>
         <li><span class="t">13:32:53</span><span class="k">RECOVER</span><span class="d">path lost · steering back onto the sidewalk</span></li>
-        <li><span class="t">14:43:44</span><span class="k c">CO-PILOT</span><span class="d">on · steering itself</span></li>
+        <li><span class="t">14:43:44</span><span class="k c">AUTOPILOT</span><span class="d">on · steering itself</span></li>
         <li><span class="t">14:59:28</span><span class="k o">OBSTACLE</span><span class="d">car across the path · 2.45 m ahead</span></li>
         <li><span class="t">14:59:30</span><span class="k">AVOID</span><span class="d">room on the driveway apron · steering left</span></li>
         <li><span class="t">14:59:36</span><span class="k">PASSING</span><span class="d">car 0.85 m to the right · no takeover</span></li>
         <li><span class="t">15:03:22</span><span class="k">PASS</span><span class="d">person on the path · passing on the right</span></li>
         <li><span class="t">15:30:52</span><span class="k">RECOVER</span><span class="d">path lost · steering back on</span></li>
         <li><span class="t">15:40:44</span><span class="k">RECOVER</span><span class="d">back onto the sidewalk</span></li>
-        <li><span class="t">15:55:57</span><span class="k c">CO-PILOT</span><span class="d">on · steering itself</span></li>
+        <li><span class="t">15:55:57</span><span class="k c">AUTOPILOT</span><span class="d">on · steering itself</span></li>
       </ol>
     </div>
   </div>
@@ -444,58 +472,106 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
 <section id="control" class="sec">
   <div class="wrap">
     <div class="sec-head">
-      <div class="kicker">You stay in control</div>
-      <h2>Self-Driving, Not Unsupervised.</h2>
+      <div class="kicker">Drive &amp; control</div>
+      <h2>Take the Wheel From Anywhere.</h2>
+      <p class="lead">Autopilot steers along the route and hands back at every street crossing. Touch the controls at any moment and you are driving, from a web browser, the Shool app, the command center or the Windows app.</p>
     </div>
-    <div class="drivefig">
-      <figure>
-        <img src="/images/autozero/drive_screen.jpg" srcset="/images/autozero/drive_screen_800.jpg 800w, /images/autozero/drive_screen.jpg 1600w" sizes="(max-width:900px) 100vw, 680px" width="1600" height="1200" alt="The Auto-Zero drive screen: live camera view of a park path, with a YOU DRIVE badge, recording on, signal bars, a speed limit slider and a STOP DRIVING button" loading="lazy">
-        <figcaption>The drive screen, shown here with a recorded drive.</figcaption>
-      </figure>
-      <div>
-        <h3>See what it sees. Drive it from anywhere.</h3>
-        <p>Open the drive page in a web browser and take the wheel with a game controller. The live view fills the screen, and everything else stays out of the way.</p>
-        <ul>
-          <li>One big button to stop driving</li>
-          <li>A speed limit you set before you go</li>
-          <li>One tap to record the drive</li>
-          <li>A light for dark paths</li>
-          <li>Signal bars, so you always know the connection</li>
-          <li>One driver at a time, behind its own password</li>
-        </ul>
+    <div class="ways" id="ways">
+      <div class="ways-head">
+        <div class="ways-tabs" role="tablist" aria-label="Ways to drive Auto-Zero">
+          <button type="button" class="ways-tab" role="tab" id="wt-browser" aria-controls="wp-browser" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></svg><span>Browser</span><span class="bar" aria-hidden="true"><i></i></span></button>
+          <button type="button" class="ways-tab" role="tab" id="wt-app" aria-controls="wp-app" aria-selected="false" tabindex="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span>App</span><span class="bar" aria-hidden="true"><i></i></span></button>
+          <button type="button" class="ways-tab" role="tab" id="wt-console" aria-controls="wp-console" aria-selected="false" tabindex="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="2"/><rect x="6" y="9" width="12" height="8" rx="1"/><path d="M9 6V4h6v2"/></svg><span>Command center</span><span class="bar" aria-hidden="true"><i></i></span></button>
+          <button type="button" class="ways-tab" role="tab" id="wt-windows" aria-controls="wp-windows" aria-selected="false" tabindex="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/></svg><span>Windows app</span><span class="bar" aria-hidden="true"><i></i></span></button>
+        </div>
+        <span class="ways-soon">iOS app coming soon</span>
       </div>
-    </div>
-    <div class="cards3 cards4">
-      <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><h3>Drive it yourself, like Shool-ZERO</h3><p>Drive it remotely with live video, the same way as Shool-ZERO, from a phone or the command console. Switch between driving it and letting it drive whenever you like.</p></div>
-      <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><h3>Live telemetry on the mission planner</h3><p>Its position, heading, speed and link, plus how far is done and how far is left, update live on the planner map, wherever you are.</p></div>
-      <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v8"/><path d="M14 11.5V6a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7.5-6.5 7.5-3 0-4.6-1.8-6-4.2L3.2 14a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg><h3>Take over with one touch</h3><p>The moment you touch the controls, it hands the wheel back. No menus, no delay.</p></div>
-      <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><h3>It hands back on its own</h3><p>At every street crossing and at the destination, it stops and gives control back to you.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="app" class="sec">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="kicker">Phone app</div>
-      <h2>Take the Wheel From Your Phone.</h2>
-      <p class="lead">The Shool app that drives Shool-ZERO drives Auto-Zero too. Pick it on the start screen, and one screen shows who is driving and how, beside the live view and the map.</p>
-    </div>
-    <div class="drivefig">
-      <div class="appdevs">
-        <div class="appdev appdev-wide" role="img" aria-label="The Shool app's start screen: Shool-ZERO and Shool Auto-Zero side by side, Auto-Zero picked, every check passed, and a Start driving button"><span class="appsp"></span></div>
-        <div class="appdev appdev-tall" role="img" aria-label="The Shool app on a phone held upright, driving Auto-Zero: its live view of a park path, You drive, co-pilot on, cruise off, the speed cap, the tilt in 3D and the map"><span class="appsp"></span></div>
-      </div>
-      <div>
-        <h3>Everything it is doing, on one screen.</h3>
-        <p>Drive with a game controller in your hands and the phone in front of you. The live view stays big, and the rest sits around it.</p>
-        <ul>
-          <li>Who drives, always on screen: you, or Auto-Zero steering itself</li>
-          <li>Co-pilot, cruise and the speed cap, each on its own controller button</li>
-          <li>One button to record the drive</li>
-          <li>Its spot on the map, and a 3D view of how it sits</li>
-          <li>One app for both land drones, picked before you drive</li>
-        </ul>
+      <div class="ways-panels">
+        <div class="ways-panel on" role="tabpanel" id="wp-browser" aria-labelledby="wt-browser" tabindex="0">
+          <div class="drivefig">
+            <figure>
+              <div class="frame" role="img" aria-label="The Auto-Zero drive page in a web browser: the live view of a park path, You drive, autopilot steering, recording on, signal bars, the speed cap, an Autopilot button and a Stop driving button">
+                <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="frame-addr">Auto-Zero drive page</span></div>
+                <span class="shot shot-browser"></span>
+              </div>
+              <figcaption>The drive page, shown here with a recorded drive.</figcaption>
+            </figure>
+            <div>
+              <h3>Open a browser and drive.</h3>
+              <p>The drive page runs in any web browser. Pick up a game controller and the live view fills the screen, with everything else kept out of the way.</p>
+              <ul>
+                <li>One big button to stop driving</li>
+                <li>Autopilot on its own button</li>
+                <li>A speed limit you set before you go</li>
+                <li>One tap to record, and a light for dark paths</li>
+                <li>Signal bars, so you always know the connection</li>
+                <li>One driver at a time, behind its own password</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="ways-panel" role="tabpanel" id="wp-app" aria-labelledby="wt-app" tabindex="0">
+          <div class="drivefig">
+            <figure>
+              <div class="appdevs">
+                <div class="appdev appdev-wide" role="img" aria-label="The Shool app's start screen: Shool-ZERO and Shool Auto-Zero side by side, Auto-Zero picked, every check passed, and a Start driving button"><span class="appsp"></span></div>
+                <div class="appdev appdev-tall" role="img" aria-label="The Shool app on a phone held upright, driving Auto-Zero: its live view of a park path, You drive, autopilot on, cruise off, the speed cap, the tilt in 3D and the map"><span class="appsp"></span></div>
+              </div>
+              <figcaption>The Shool app, shown here with a recorded drive.</figcaption>
+            </figure>
+            <div>
+              <h3>The Shool app, on your phone.</h3>
+              <p>On Android now, with iOS coming soon. The app that drives Shool-ZERO drives Auto-Zero too: pick it on the start screen, and one screen shows who is driving and how, beside the live view and the map.</p>
+              <ul>
+                <li>Who is driving, always on screen, and whether autopilot is on</li>
+                <li>Autopilot, cruise and the speed cap, each on its own controller button</li>
+                <li>One button to record the drive</li>
+                <li>Its spot on the map, and a 3D view of how it sits</li>
+                <li>One app for both land drones, picked before you drive</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="ways-panel" role="tabpanel" id="wp-console" aria-labelledby="wt-console" tabindex="0">
+          <div class="drivefig">
+            <figure>
+              <img class="ccphoto" src="/images/command-center.jpg" width="1600" height="900" alt="The Shool command center: a portable console whose screen shows the live view, telemetry and the map, with its battery levels on top and a game controller beside it" loading="lazy">
+              <figcaption>The portable command center.</figcaption>
+            </figure>
+            <div>
+              <h3>A console that goes to the job.</h3>
+              <p>The command center is a portable console with its own screen. Set it up near the work and drive from a safe spot, with the live view, telemetry and the map in front of you.</p>
+              <ul>
+                <li>Its own screen, with the live view, telemetry and the map</li>
+                <li>Battery levels on top, readable at a glance</li>
+                <li>A game controller in your hands</li>
+                <li>Portable, so it sets up wherever the job is</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="ways-panel" role="tabpanel" id="wp-windows" aria-labelledby="wt-windows" tabindex="0">
+          <div class="drivefig">
+            <figure>
+              <div class="frame" role="img" aria-label="The Shool Windows app driving Auto-Zero: the live view of a park path, with You drive, autopilot on, recording, the speed cap and signal along the top, the tilt in 3D, its position and speed, and the map">
+                <div class="frame-win" aria-hidden="true"><span>SHOOL - Shool Auto-Zero</span><b><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5.5h10" stroke="currentColor"/></svg></b><b><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></b><b><svg width="10" height="10" viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9" stroke="currentColor"/></svg></b></div>
+                <span class="shot shot-win"></span>
+              </div>
+              <figcaption>The Windows app, shown here with a recorded drive.</figcaption>
+            </figure>
+            <div>
+              <h3>Everything at once, on a laptop.</h3>
+              <p>The Windows app gives the live view the most room and keeps the rest beside it: how it sits, where it is and how fast it is going.</p>
+              <ul>
+                <li>Who is driving and whether autopilot is on, along the top</li>
+                <li>Recording, light, speed cap and signal, always in view</li>
+                <li>A 3D view of how it sits, as it moves</li>
+                <li>Its position and speed, with the map beside it</li>
+                <li>A game controller or the keyboard to drive with</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -700,6 +776,75 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
     new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) start(); else stop(); }); }, {threshold: 0.3}).observe(document.getElementById('lt-pair'));
     if (plan) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) play(plan); else plan.pause(); }); }, {threshold: 0.3}).observe(plan);
   } else { visible = true; start(); if (plan) play(plan); }
+})();
+</script>
+
+<script>
+/* Drive & control: the four tabs take turns every 7 s while the pane is on screen.
+   Hovering with a mouse or focusing inside it holds the turn; clicking a tab, or the arrow keys, keeps that tab. */
+(function () {
+  var root = document.getElementById('ways');
+  if (!root) return;
+  var tabs = [].slice.call(root.querySelectorAll('[role="tab"]'));
+  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+  var DUR = 7000, cur = 0, pinned = false, timer = 0, left = DUR, t0 = 0;
+  var hover = false, focused = false, seen = !('IntersectionObserver' in window);
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function select(i) {
+    cur = (i + tabs.length) % tabs.length;
+    tabs.forEach(function (t, k) {
+      var on = k === cur;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      panels[k].classList.toggle('on', on);
+    });
+  }
+  function halt() {
+    if (timer) { clearTimeout(timer); timer = 0; left = Math.max(0, left - (Date.now() - t0)); }
+  }
+  function sync() {
+    if (pinned || reduce) { halt(); root.classList.remove('run', 'hold'); return; }
+    root.classList.add('run');
+    if (hover || focused || !seen || document.hidden) { halt(); root.classList.add('hold'); return; }
+    root.classList.remove('hold');
+    if (!timer) { t0 = Date.now(); timer = setTimeout(next, left); }
+  }
+  function fresh() {
+    if (timer) { clearTimeout(timer); timer = 0; }
+    left = DUR;
+    root.classList.remove('run');
+    void root.offsetWidth; // restarts the bar's fill
+    sync();
+  }
+  function next() { timer = 0; select(cur + 1); fresh(); }
+  function pin(i) { pinned = true; select(i); sync(); }
+
+  tabs.forEach(function (t, k) { t.addEventListener('click', function () { pin(k); }); });
+  root.querySelector('[role="tablist"]').addEventListener('keydown', function (e) {
+    var step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key], to = null;
+    if (step) to = cur + step;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = tabs.length - 1;
+    if (to === null) return;
+    e.preventDefault();
+    pin(to);
+    tabs[cur].focus();
+  });
+  root.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hover = true; sync(); } });
+  root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hover = false; sync(); } });
+  root.addEventListener('focusin', function () { focused = true; sync(); });
+  root.addEventListener('focusout', function (e) { if (!root.contains(e.relatedTarget)) { focused = false; sync(); } });
+  document.addEventListener('visibilitychange', sync);
+  if (!seen) {
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      seen = e.isIntersecting && (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= window.innerHeight * 0.45);
+      sync();
+    }, {threshold: [0, 0.15, 0.35, 0.6, 1]}).observe(root);
+  }
+  fresh();
 })();
 </script>
 
