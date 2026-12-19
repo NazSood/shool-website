@@ -6,6 +6,31 @@
 <title>Shool Robotics | Shool-ZERO — Real Capability in the Real World</title>
 <meta name="description" content="Shool-ZERO: a rugged, remote-operated tracked robotic platform for inspection, surveillance, monitoring, and data collection in places people shouldn't have to go.">
 <link rel="stylesheet" href="css/style.css">
+<style>
+/* ===================== PHONE APP ===================== */
+.app-section { background: var(--bg); border-top: 1px solid var(--border); }
+.app-inner { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; }
+.app-points { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 28px; }
+.app-points li { border-top: 2px solid var(--orange); padding-top: 12px; }
+.app-points strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.app-points span { display: block; font-size: 13px; color: var(--gray); line-height: 1.5; }
+.app-devices { position: relative; padding: 0 48px 64px 0; }
+.app-dev { background: #05080d; border: 1px solid #2a3443; padding: 7px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+.app-dev-wide { border-radius: 20px; }
+.app-dev-tall { position: absolute; right: 0; bottom: 0; width: 25%; min-width: 120px; border-radius: 22px; }
+.app-sp { display: block; background: #0a0e17 url(images/app_screens.webp) no-repeat; }
+.app-dev-wide .app-sp { aspect-ratio: 1200 / 906; border-radius: 13px; background-size: 128.1667% 200.8830%; background-position: 0% 0%; }
+.app-dev-tall .app-sp { aspect-ratio: 330 / 770; border-radius: 15px; background-size: 466.0606% 236.3636%; background-position: 100% 0%; }
+@media (max-width: 900px) {
+  .app-inner { grid-template-columns: 1fr; gap: 36px; }
+  .app-devices { padding: 0 32px 48px 0; }
+}
+@media (max-width: 520px) {
+  .app-points { grid-template-columns: 1fr; }
+  .app-devices { padding: 0 20px 40px 0; }
+  .app-dev-tall { min-width: 96px; }
+}
+</style>
 </head>
 <body>
 
@@ -19,6 +44,7 @@
       <a href="#zero">Shool-ZERO</a>
       <a href="#applications">Applications</a>
       <a href="#command-center">Command Center</a>
+      <a href="#app">Phone App</a>
       <a href="#technology">Technology</a>
       <a href="#field-tested">Company</a>
       <a href="#contact">Contact</a>
@@ -150,6 +176,30 @@
     </div>
   </section>
 
+  <!-- ===================== PHONE APP ===================== -->
+  <!-- A div rather than a section, so the alternating section backgrounds further down stay as they were. -->
+  <div class="section app-section" id="app" role="region" aria-labelledby="appTitle">
+    <div class="container app-inner">
+      <div class="app-copy">
+        <p class="eyebrow">Phone App</p>
+        <h2 id="appTitle">The Command Center, in Your Pocket.</h2>
+        <p>The Shool app turns a phone and a game controller into a full console for Shool-ZERO. Live video, every data link, the battery, a 3D view of how the land drone sits and its spot on the map share one screen, so you can drive from wherever you are standing.</p>
+        <ul class="app-points">
+          <li><strong>Live video, made for driving</strong><span>Shown the moment it arrives, so you steer by what is happening now</span></li>
+          <li><strong>Every link at a glance</strong><span>Satellite, cellular and Wi-Fi, each with its share of the traffic and its speed</span></li>
+          <li><strong>Tilt in 3D</strong><span>A live model of Shool-ZERO shows how it sits on a slope, as it happens</span></li>
+          <li><strong>Map, heading and speed</strong><span>Where it is, which way it faces and how fast it is going</span></li>
+          <li><strong>Checks before it moves</strong><span>Server, video, telemetry and controller, checked before driving starts</span></li>
+          <li><strong>Fits the way you hold it</strong><span>Folded or open, upright or sideways, the screen rearranges itself</span></li>
+        </ul>
+      </div>
+      <div class="app-devices">
+        <div class="app-dev app-dev-wide" role="img" aria-label="The Shool app on an unfolded phone held sideways: Shool-ZERO's live view of a park path, the data links, the drive sticks, the tilt in 3D, the map and the light and camera buttons"><span class="app-sp"></span></div>
+        <div class="app-dev app-dev-tall" role="img" aria-label="The Shool app on a folded phone held upright: the live view, the data links, the tilt and the map, stacked"><span class="app-sp"></span></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== APPLICATIONS ===================== -->
   <section class="section applications" id="applications">
     <div class="container">
@@ -265,7 +315,7 @@
           <div class="wf-arrow" aria-hidden="true">&#8595;</div>
           <div class="wf-step">
             <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 38h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-            <span>Operator Console &amp; Windows App</span>
+            <span>Operator Console, Windows &amp; Phone Apps</span>
           </div>
         </div>
       </div>

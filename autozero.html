@@ -149,6 +149,16 @@ header{border-bottom:1px solid #1e2733}
 @media (max-width:900px){.drivefig{grid-template-columns:1fr;gap:24px}}
 @media (max-width:860px){.cards3{grid-template-columns:1fr}}
 
+/* phone app */
+.appdevs{position:relative;padding:0 44px 56px 0}
+.appdev{background:#05080d;border:1px solid #2a3443;padding:7px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.appdev-wide{border-radius:18px}
+.appdev-tall{position:absolute;right:0;bottom:0;width:25%;min-width:110px;border-radius:22px}
+.appsp{display:block;background:#0a0e17 url(/images/app_screens.webp) no-repeat}
+.appdev-wide .appsp{aspect-ratio:1200/906;border-radius:12px;background-size:128.1667% 200.883%;background-position:0% 100%}
+.appdev-tall .appsp{aspect-ratio:330/770;border-radius:15px;background-size:466.0606% 236.3636%;background-position:100% 87.0476%}
+@media (max-width:520px){.appdevs{padding:0 18px 40px 0}.appdev-tall{min-width:92px}}
+
 /* gallery strip + fits */
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .strip img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid #1e2733}
@@ -220,7 +230,7 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
     <a href="/" style="display:inline-flex;align-items:center;gap:8px;color:#9aa3b2;font-size:14px;font-weight:600"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M13 8H3M7 4L3 8l4 4"/></svg>All land drones</a>
   </div>
   <nav>
-    <a class="nav-link" href="#mission">Missions</a><a class="nav-link" href="#watch">Watch It Drive</a><a class="nav-link" href="#tests">Live Tests</a><a class="nav-link" href="#handles">What It Handles</a><a class="nav-link" href="#control">Drive &amp; Control</a><a class="nav-link" href="#fits">Where It Fits</a>
+    <a class="nav-link" href="#mission">Missions</a><a class="nav-link" href="#watch">Watch It Drive</a><a class="nav-link" href="#tests">Live Tests</a><a class="nav-link" href="#handles">What It Handles</a><a class="nav-link" href="#control">Drive &amp; Control</a><a class="nav-link" href="#app">Phone App</a><a class="nav-link" href="#fits">Where It Fits</a>
     <a class="btn" href="/zero#contact" style="padding:12px 22px">Request a Demo</a>
   </nav>
 </div>
@@ -460,6 +470,33 @@ footer .wrap{padding:28px 32px;display:flex;justify-content:space-between;gap:16
       <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><h3>Live telemetry on the mission planner</h3><p>Its position, heading, speed and link, plus how far is done and how far is left, update live on the planner map, wherever you are.</p></div>
       <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v8"/><path d="M14 11.5V6a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7.5-6.5 7.5-3 0-4.6-1.8-6-4.2L3.2 14a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg><h3>Take over with one touch</h3><p>The moment you touch the controls, it hands the wheel back. No menus, no delay.</p></div>
       <div class="card"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dd6b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><h3>It hands back on its own</h3><p>At every street crossing and at the destination, it stops and gives control back to you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Phone app</div>
+      <h2>Take the Wheel From Your Phone.</h2>
+      <p class="lead">The Shool app that drives Shool-ZERO drives Auto-Zero too. Pick it on the start screen, and one screen shows who is driving and how, beside the live view and the map.</p>
+    </div>
+    <div class="drivefig">
+      <div class="appdevs">
+        <div class="appdev appdev-wide" role="img" aria-label="The Shool app's start screen: Shool-ZERO and Shool Auto-Zero side by side, Auto-Zero picked, every check passed, and a Start driving button"><span class="appsp"></span></div>
+        <div class="appdev appdev-tall" role="img" aria-label="The Shool app on a phone held upright, driving Auto-Zero: its live view of a park path, You drive, co-pilot on, cruise off, the speed cap, the tilt in 3D and the map"><span class="appsp"></span></div>
+      </div>
+      <div>
+        <h3>Everything it is doing, on one screen.</h3>
+        <p>Drive with a game controller in your hands and the phone in front of you. The live view stays big, and the rest sits around it.</p>
+        <ul>
+          <li>Who drives, always on screen: you, or Auto-Zero steering itself</li>
+          <li>Co-pilot, cruise and the speed cap, each on its own controller button</li>
+          <li>One button to record the drive</li>
+          <li>Its spot on the map, and a 3D view of how it sits</li>
+          <li>One app for both land drones, picked before you drive</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
