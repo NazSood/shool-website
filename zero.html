@@ -10,6 +10,10 @@
 /* ===================== PHONE APP ===================== */
 .app-section { background: var(--bg); border-top: 1px solid var(--border); }
 .app-inner { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; }
+.app-plat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.app-plat em { font-style: normal; color: var(--gray); font-size: 13px; font-weight: 600; margin-right: 2px; }
+.app-plat span { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border: 1px solid #2a3443; border-radius: 999px; background: var(--bg-alt); color: var(--white); font-size: 12.5px; font-weight: 700; }
+.app-plat span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3fbf6f; }
 .app-points { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 28px; }
 .app-points li { border-top: 2px solid var(--orange); padding-top: 12px; }
 .app-points strong { display: block; font-size: 15px; margin-bottom: 4px; }
@@ -184,6 +188,7 @@
         <p class="eyebrow">Phone App</p>
         <h2 id="appTitle">The Command Center, in Your Pocket.</h2>
         <p>The Shool app turns a phone and a game controller into a full console for Shool-ZERO. Live video, every data link, the battery, a 3D view of how the land drone sits and its spot on the map share one screen, so you can drive from wherever you are standing.</p>
+        <p class="app-plat"><em>Available now on</em><span>Android</span><span>iOS</span></p>
         <ul class="app-points">
           <li><strong>Live video, made for driving</strong><span>Shown the moment it arrives, so you steer by what is happening now</span></li>
           <li><strong>Every link at a glance</strong><span>Satellite, cellular and Wi-Fi, each with its share of the traffic and its speed</span></li>
