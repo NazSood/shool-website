@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shool Auto-Zero for pathways | Shool Robotics</title>
+<meta name="description" content="Shool Auto-Zero steers itself along a sidewalk and measures every joint: a photo, a height and a place. See 573 feet of a real sidewalk and open the sample report.">
+<link rel="canonical" href="https://shoolrobotics.com/pathways">
+<meta property="og:title" content="A photo and a height for every joint in the sidewalk">
+<meta property="og:description" content="Shool Auto-Zero is a small land drone that steers itself along a path and measures the pavement. See 573 feet of a real sidewalk.">
+<meta property="og:image" content="https://shoolrobotics.com/images/autozero/hero_poster.jpg">
+<meta property="og:url" content="https://shoolrobotics.com/pathways">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e17">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARd0lEQVR42u1ae5BcVZn/feec++rnPJPJEzAQMLAFa8G+UIfgi7XUWpQZUXbFVWpXQEQXBGtVOsOySyG6LKLZcmtFpBCszBZL8RAjkEwUSIIJSUgYAiTkNZl3P6a7b/d9nfPtH5lIZEEhE8Aq51d1q/re7j73/r7vO9/zArOYxSxmMYtZzGIWs5jFLGYxi1n80YHezLV7enrEsvHx332Pc474PDB9PnDEdwOv8rv/v4jp6+szfzBCLXR3qz9KCygUCuKwJphZfXfF188c3rPrNAR1T9pparWaEJCCWSgtiaXtJbmsoLgZCRZWUqn6IpNK8VQj4lCkkHIUdBICQkJJScyaiSS7rk0xFOq1msWEbPuCxcPrt++8Y9WqVTER8dsigMPkmdn+/tUXXz780oFLxiYry0wUwCUNKRWOa3dQbsbIZlJoRBqcGJx06okoT04iCiI4toVKwFChj/GGAec74UlGGMZwMxmEQQAiAVIKEBZSCKEoLpv8/HMw584dANDXB/OWC+Aw+Z/8x/Un7f71hru4Wvyz6vhBJKzYE6yLMZBKpyDZQDo2Mm0t4DhGynPRJBt+bGCHUwhrPgJI5NraMTcFvHRwAnMWL4FyFMaHx8FOBvUggGvbOmuTA8aeifLouT9YvW3vkdb3lgrg8I3/69/+aenkc88NNMbH5vnNILZ1INssLZqhhlAKJWNBM8FRhGxnJ3wNkE5g4hgBKXjpDJDEEDCoRhonz28FGlPgbBs0KVTHxiAybZCStNFasrKH4qB+7g33PPriqp4e2dvfr4/m+cVMfcjg4CAxszX14u6flg8enBebJLZN02KGCIWDtqxELiVhC0AqgcRyUDEWIib4jSZK7ICbPnQUArYDsmykXA/7J31MsYMgBqQxaO1oh/Ay2nZcabnu8EQgPnDDPY++WOjuVkdLHgDkTNiv6umRff392tq18UuqOvbZBCJOgqZlNIOlBWEpLMgr7Gta0Jk2UK4drSKAtB1EwoNvBDKWgJ3Jor2rC8JyoSwLAhrpTAaSDDzHBgmBGtvacy3ZbDbHxgLz/u/dfd9zhe5u1bduXTITDnImpn/597/PS+dnO6b2vvA/xWLJsSxLaK0Jtg2hLDikMdkkRJYHN5vhgBWjfSGbJOFGmCCdciEloX3xCTDGwCJmoSw2IEhO2DA4gkTND3RaxMpNpSZGao0P3vqTB3cUCt2q78czIw8AM4jXA4KIklsu+ehVGSStdS+dMFgllgObDEhZcECYLFURWWQsJUUcSxJColIL4LoO5s1pgQLDL41BeB6klJTyPDi2QhiEJJRCUK0g396hmHly39jYB2+5+5Fthe5u1dc3c/JHbQGFQkGsWHGHeUert9j45TsrI0PKJhbCSZFrK6gkALsplBsagoC6kVSKaNQQVeql0pSbzZYzGS/I51IaAlPh2IGalW/3jdZTU42gxFEYEKESxvEUMSqcJHvGfN3773c/tOVYaX5GFnDqqYNERGblN778VX9iNM1SJOWmVhkbIC8HY2dAOgSsxAjbEmEkLt087NzV6e9VI46jprY9Jk497TQqb2lma1F26uyzT4+3Pj6AOG4kUZSP58yRdrE4CcdZYFKlktkwNNQ8IuIcM/JHFQYPab+P7++/c8mO++/eXq5UbNm5iKK9O8izFZzjlyHWDPantAkDOe7Hj/1w9ZPvn9FDEnDddUcX5495GDykfXBx365veq3trvayJpvLUmbuArhtnTDMMMZwM0pELYiSZ3fvv71QgCgUIKYFTkcI/3UdzMCbVey8IR/AXBCnnbbSPPK/q/5k+LnNtyklSTWnRGiIIqFguSlIKcEGxnZcUWkmD9+/Ydu3f/lLagwcqup4JlFn3bp1eFstoL9/kACguH/wa3mbLGoUjU5igu0im/Jgp9IQlsNkYhEnGjv2DN0JoHjdddeJmZKftgBeu3at4lWrJDPTW+0Eqbe3X3/1cx/LBqWxDwSNBqJGU9rZHBybIMlCrDXIMLtKiAOT5V9t2PHC06tWrZK9vb1HS56YGURk7rvvvpO3bNmyZ/ny5dHLFsliYGBATExMcE9Pj3mjleAbEkABoD6AR7cdbD3BNLIJE2zXheOlEZsEQRBAOB4SHVMShTy/s1386FtX13t7e3WhUBAAXtOJMTP19/cLAOjp6TmSBBMR33rbbSskiW+89+yzdz/xxONryfDqkfHxDUQ0Arxc/TGzHBgYoIGBgdfdIHndZsSHnDF3L53Xcf472/cK5XiyYy681g4RNXw0oZCQBeVl4GYyzM06TdUbYxL0tWtu/fEdh0z5DScw6pZbbr1tyfGLvlAqTnI6laI5XXPhOC7iOKmmMunNQlqPVRuNtWt+8YutfX19jZcjB2HNmjXq91kHHc1e7FnW9dNLL3zvJ3eNRShPjurWBcdJQwTj5QGS4KiBRrVqTBwJ203D+NX7Rce8a75y8+3PM0C9PT2iv7/fAMRXXPHVhYsWzbnshOMXv8t17KZOtON6jpMk2qpMVTvzucwpliBtWZYgImZmo3VCyrJkJp1BJpdDFCcwWu+Lwnh9tdF4bGJi4vGLLrpo5yutbGBgQL5SIHSUezJ94V+c+J1lxy38m6758+ckgc/jE0Xu7Joj4qlxJKkWKCUh44AbsEzH3HlSpdtqQa1ywz/+6w++A0D39PTI/v5+w8x4z3ve984Pfaj7ktNOOeUrJ520BJVSGVPVKuI4BhHibDYnbdti27EhpYJSCgRwoo0xxrAQJG3LUq7nQUqFSrUWhkGwI4jjXxWL5bWbNm3aeOONN469RopxFHnJIU2ouRZO/tQFH/mXhaZyfs4mUD6vETZFLG1KSHKUMIIw5jkL5idua6fS1bKAk/5Vfap27RXfvn39Kxc+/fR3nX/NVVd87qyzzjwvm82qKIxgWQraaBAJ5HJZMDOEkBBEYAaEIIAIzAyAYYyBEAKu40LYDkLfx9DwCErF8gta67XCslZLKTefddZZ+5n5qBsiJIjYMAOAOPe0Ez/9V4tTX18yv+OUaqUGL5c1Y+W6WDAvj1Qmj6ZIQTk2hJcHAh8jE2Wo9rnXBaH33dZ3lBvDj5bpz9/9bvrwlVdqAOf+3cUXn/fJno/vqVZrnuelje/XclqbvGXZYSaViv2mn8ln8/VUKhXW/Fq2paXFT6UyyGUyMWBQrVbStp1KLEmxsm1IKZWUZIVh7G3b/uw7qpVqkWC2PL9r11M0wzSahCBjDAOZTOcnTsh/8z1L2nrqiexq78iwdGRZkzOWWOlh4WZ2Jnbuub2/3jDox9gfO171Rz9/fOLVIgIRpafzhtT0ZQdAc/rQAGwAIYAYwHwAyfS5mn4uBwDPXbSk5eQTFixesuj49paO1jYpLDFRmjCO45Ty+fyBMAx3HotkgpgZgogZwELPW3DOya3H5XPZWu6kpeM3/vCBQ3uPJIQUOBhH6Z0bH26tPPN0R3N8dEEjStqo4bfn03bC85Zu6PnCtZuEIBC9nKMtX37eSZd+4e/7PNfJ6kRns7ksh2GYtZRyDdg1WrcopTwhBAkiATZOLpuDsm1Uq1U0fP8lrc2jjSh4OI7N02ecccbY0qVLw2PdFicuFIim4293T0/mvHne57s62i8KG/68QIOjoJlOpibTOQuOkALZjIMwjJA2AWQcIU61omXRotueuvq2L5/a20udl11Gy5cvx/XXX7/+2quuPLNWrULIQ4LR2qDh1xEEIYzRh/yClAiDEOVKucqMJ4Iwur8yUXy09zOf2fVaEZDenIkQxLJl4P4+qA9+6rwPeX7lm/MWLz6rWvNRmxhBSgcImxFnOtrMgrmtnMQRXN2AbQLKd3bJTc8PffSfH3j2QQDovfDT11x95WU3dbS1hI1moEBgAKy1FoJICiKQkJiqTJVGJyZ3jI6OPPSzxwaeeODee5941RDY22voiLT8zZjgcH8/Djcpo8F7fv4AgAeu7kl9Nkr4i8rO/Wk+m4WOI9GsN+X2Fw7ghK4s5p4wH1kK4uKeIYxP1M4B8GB3d/cZ53/kwzd0tLehXveVYS0BwHVdKKXg1xuTo2Nj25/ZPvjUqnvv3btl8+atALYBCJhZAKAVK1YwEZlpP3EsW2KvP3nCwIDo619zx1d6/5ra86nbfX9Sd83tQM6eBNdsWCDUK1U0Adq+zxcHxqolABgdHW15ZM2aH59y8okf7uzsmN9sNniqWq09s31w6In1G19ct3bd6q3PbN0IYAhASQiRTGscr7cuoNdN4ihx6uAgPbtsGZUGN7amOR70HNkuBLjDToRHMax0HkllAqUQjEhj665Rem6o+JdPlZobppdYcu6577/gc5/9208+vXlbY93jT67fvGXrszDhJgAvCSEah0lPa53fSOVJv588xBsdN70arr/wAzeTEleHOkkWdOZVPHoQCQjzF3WhNDGJ/UMTnBKs1zw/fOfAgfolh4svIQQbY9IAPgZgL4BnhRDVQ0nPb2WzfKxbYoc7Muau//7ecZ1mRJTGmokzp8sOA8DNZXVmzlw72b8t0laGdz2/y+5sa9XloCrasznhGF/vm4hVWyrhcrmxVJQOrtJuyomgKGyG5CQNdGYtBAljsq7NojZXPLx+8OCq7QdPJ0KRGWK60iMiYiKAGdMZ32/6GDyTPsNr+gBmpl4i0Q/om75+1Yp9Tz957YY9u4mDZhyxZVkKsq2jwwRkqVKxqF1LmA5PyOaoC9dzqFjNCKcyrJPRSbnJZz4uw8JOZ+DXajBOFkwSsF0kXhqjQxPIZjMI/SneV5xaBaB4wQWQRzhSZmaaFgimhWLetK5woVAQRMSQSt/8pYu/d/DpJy+fjDQcv4gFaeG8NNVAogSKAEIIxIkRKZ0gCCIw2uH7DfDIKFTkq6gRQPsxJdm8YZ2QMYJsMlBKILFT2H1gEp0py+RzLj25fvvBjcP1mw/5r/+nVZ7OAN/cnuARI24l9u+4c3J05PP1ZiNBo0YWESaNC6+1E1nPRqURwHE9bs9noSwLyrIgU1mQDuBFdYRkobW9Da7nIY5jkfYcyi9YhLDhgwRB+RUEpUksnJMyJvLFvVvHvjNeaz40OAg5OIi37G0PeeSc74srV5qtIyPpW/6h57762PDHy6GOBbHFjTo1yaUWSsjEIflhTHMtppAUXMci1yJKcUwibhJDkrIdckmTnxAZBvnNEEY5SOpVpBwbASTs4h60d7TpINMpN2x8es8ju8ufKRSQrFw5sz19VAI4PF5ee/8POlbfVHjo4J4D5zaTJG5LO5Zp1MDKRZRoJEkCMjFSOkRFKwjWtMhqgACEiUZsAN2oI9IaSRgjSQwolYPluGj4TUyVK2hJCbSaCmLh6nTXIrn7hV3Jg9tHL6wmvLNzAGIQb532AUAWCt3qiyt/pu+58crj1z+4evXQvuEzbeIkJxOrUfNBWsO1FcgYJHGMjDBgElCKsFA1UK4GiOo1zM1I2OkMmhrwdBNVK49yI0G1EcHLZtGVU2j1CB2yznkbOtfRqQa37WxseP7At7aV9Q8LgFj5FpP/TRj8zyt6lu07MPZQbbJ0vC11FPh1RWDMdYHQAAlLTMYSbAyylCB000ghxiJPY2/FwLMFOtICsZsDCKgkFmoRIWUCEAy6Uhr5fAadWYlypSkGRwI4Fh/Y8NLkpY++VH7oWOUaRyWAb11+8SeCAy/cVS0VXYsSOJJhEYOZ4ShCMSRMBQxhuxBJjKZm5DwLTU3gxMCWDMkxyoHBkpyB5EORSqRyMGC0ZCyUA2BhmjElc3hhz8TIvqnongee238TgPG3kzwAqGZpbHL44OjHIs3R8SkWo40A7zvOxcEKsLksUQkSnNruogIH5YDhSqCpgbFQogNNBHARhIyhukarTFCsA0vyCVqojF2Bi1oTeH6sAneBQlUl4aah8Z0bhqolIuA6fnvJv22YbsUR/iBeaiwUxOBg3289TM/hURheebX/d8zNjvjjq/z68Hl/P8xM09dZzGIWs5jFLI4N/g/JBCtciL1VUgAAAABJRU5ErkJggg==">
+<link rel="preload" href="fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Big Shoulders Display";src:url("fonts/big-shoulders-display.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Public Sans";src:url("fonts/public-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  color-scheme:dark;
+  --night:#0a0e17;--line:#1c2635;--steel:#8b98aa;--mist:#c3ccd8;--paper:#f2f4f7;--rust:#dd6b2f;
+  --sand:#efb18a;   /* 1/4 to 1/2 inch: the pale step before Shool orange */
+  --display:"Big Shoulders Display","Arial Narrow","Segoe UI",sans-serif;
+  --text:"Public Sans","Segoe UI",Arial,sans-serif;
+  --wrap:1280px;--gutter:clamp(20px,3.6vw,48px);
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--mist);font:400 17px/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--rust);outline-offset:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--paper);color:var(--night);padding:10px 14px;font-weight:600;text-decoration:none}.skip:focus{top:12px}
+h2{font:800 clamp(30px,3vw,44px)/1.02 var(--display);color:var(--paper);text-wrap:balance}
+.btn{display:inline-block;padding:14px 22px;border:0;background:var(--rust);color:var(--night);font:600 15px/1 var(--text);text-decoration:none;border-radius:2px;cursor:pointer;transition:background-color .2s}.btn:hover{background:#ea7b3f}
+.textlink{color:var(--paper);font-weight:500;text-decoration:underline;text-decoration-color:rgba(221,107,47,.85);text-decoration-thickness:1px;text-underline-offset:7px}.textlink:hover{text-decoration-thickness:3px}
+
+/* header and film */
+.top{position:absolute;top:0;left:0;right:0;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:104px}
+.brand{display:block;line-height:0}.brand img{height:60px;width:auto;filter:drop-shadow(0 1px 8px rgba(10,14,23,.55))}
+.nav{display:flex;align-items:center;gap:clamp(18px,2.6vw,36px);font-size:15px;font-weight:500}
+.nav a{color:var(--paper);text-decoration:none;text-shadow:0 1px 8px rgba(10,14,23,.8)}.nav a:not(.demo):hover{text-decoration:underline;text-decoration-color:var(--rust);text-underline-offset:7px;text-decoration-thickness:2px}
+.nav .demo{padding:11px 18px;border:1px solid rgba(242,244,247,.5);border-radius:2px;background:rgba(10,14,23,.45)}.nav .demo:hover{border-color:var(--rust)}
+.hero{position:relative;height:clamp(430px,54svh,540px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.film{position:absolute;top:0;right:0;bottom:0;left:max(300px,30%);z-index:-1;background:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDDeQmbYSOnXPvUcr8BTkEGtqfwyXuPNSd1/wBnHFMl8OSO+4yt+Cjj9azuXcyBMNpbPTjNS6fFNPKfJH3e5PANWrjSbe0jEUszgyHIRgBn9av2enwW6l4nl2scnGev4CpcrIDTghEUKqzAuBy1JLIQpwufqarh0VcZ/wC+gc0F946qR65rm9QuWY792B3Yz7mnm6z1IrLLEHg/w0sMrliCeg9KtVJBYh1/TTqwgKSLC0YPJU5IPY1a8PwHS7QwzSeZk5yM8/nUUkrrJw3pVhCSik9SM5p+2kgsabTwuRhwPqalUq7oqsp53HkfhWOpLR5bmmYGM980e2fYLH//2Q==") 50% 60%/cover;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 34%);mask-image:linear-gradient(90deg,transparent 0%,#000 34%)}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--night) 0%,rgba(10,14,23,.5) 14%,rgba(10,14,23,0) 38%),linear-gradient(180deg,rgba(10,14,23,.75) 0%,rgba(10,14,23,0) 30%)}
+.hero .wrap{width:100%;padding-bottom:26px}
+.copy{max-width:520px}
+.nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--rust);text-underline-offset:7px;text-decoration-thickness:2px}
+.of{margin-bottom:20px;font:700 20px/1.1 var(--display);letter-spacing:.01em;color:var(--mist)}.of a{color:var(--paper);text-decoration:underline;text-decoration-color:var(--rust);text-decoration-thickness:1px;text-underline-offset:6px}
+h1{font:800 clamp(32px,3.5vw,52px)/1 var(--display);color:var(--paper);text-wrap:balance}
+.lede{margin-top:14px;max-width:31em;font-size:16.5px;line-height:1.55;text-wrap:pretty}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:22px}
+.still{position:absolute;right:var(--gutter);bottom:22px;width:40px;height:40px}
+
+/* the walk: a strip to drag, with every joint marked */
+.walk{padding:34px 0 clamp(48px,6vw,84px)}
+.walk .head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 48px;align-items:end;margin-bottom:12px}
+.walk h2{font-size:clamp(26px,2.5vw,36px)}.walk .head p{font-size:15.5px;line-height:1.5}
+.beltbox{position:relative}
+.belt{container-type:inline-size;overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-width:none;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}.belt::-webkit-scrollbar{display:none}.belt.drag{cursor:grabbing}
+.track{--s:1;position:relative;box-sizing:content-box;width:calc(34954px*var(--s));height:calc(76px + 195px*var(--s) + 28px);padding:0 50cqw}
+.track>div{position:absolute;top:76px;left:calc(50cqw + var(--i)*3500px*var(--s));width:calc(3500px*var(--s));height:calc(195px*var(--s));background:#8f8f8b url("images/pathways_walk.webp") 0 calc(var(--i)*-195px*var(--s))/calc(3500px*var(--s)) auto no-repeat}
+.track>div:nth-child(10){width:calc(3454px*var(--s))}
+.track i,.track s{position:absolute;left:calc(50cqw + var(--x)*60.96px*var(--s));font-style:normal;text-decoration:none;white-space:nowrap}
+.track i{top:58px;height:18px;padding-left:6px;border-left:1px solid var(--steel);font:600 14px/14px var(--text);color:var(--steel)}
+.track i.c1{top:42px;height:34px;border-left:2px solid var(--sand);font:800 21px/18px var(--display);color:var(--sand)}
+.track i.c2{top:18px;height:58px;border-left:4px solid var(--rust);font:800 34px/28px var(--display);color:#f08a50}
+.track i.ch{top:42px;height:34px;border-left:2px dotted var(--mist);color:var(--mist)}
+.track s{bottom:0;font-size:13px;line-height:20px;color:var(--steel);transform:translateX(-50%)}
+.mark{position:absolute;left:50%;top:64px;width:0;height:0;margin-left:-7px;border:7px solid transparent;border-top:11px solid var(--paper);border-bottom:0;pointer-events:none;filter:drop-shadow(0 0 3px var(--night))}
+.beltbox::before,.beltbox::after{content:"";position:absolute;top:0;bottom:0;width:min(9vw,130px);z-index:2;pointer-events:none}.beltbox::before{left:0;background:linear-gradient(90deg,var(--night),transparent)}.beltbox::after{right:0;background:linear-gradient(270deg,var(--night),transparent)}
+.player{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px}
+.round{width:44px;height:44px;padding:0;border:1px solid rgba(242,244,247,.4);border-radius:50%;background:rgba(10,14,23,.45);color:var(--paper);display:grid;place-items:center;cursor:pointer}.round:hover{border-color:var(--rust)}.round svg{width:14px;height:14px;fill:currentColor}
+.round .go{display:none}.round[aria-pressed=true] .go{display:block}.round[aria-pressed=true] .st{display:none}
+.mini{position:relative;height:44px;cursor:pointer;touch-action:none}
+.mini::before{content:"";position:absolute;left:0;right:0;top:31px;height:3px;background:#3a4658}
+.mini i{position:absolute;bottom:13px;width:3px;margin-left:-1px;border-radius:1px}.mini .c1{height:9px;background:var(--sand)}.mini .c2{height:20px;width:5px;margin-left:-2px;background:var(--rust)}
+.mini b{position:absolute;top:4px;height:36px;border:1.5px solid var(--paper);border-radius:3px;background:rgba(242,244,247,.1);min-width:8px}
+.read{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 48px;align-items:center;margin-top:22px}
+.num{font:800 clamp(58px,7vw,96px)/.86 var(--display);color:var(--paper);display:flex;align-items:baseline;gap:.16em;white-space:nowrap}.num small{font:600 20px/1 var(--text);color:var(--mist)}.num.c2{color:#f08a50}.num.c1{color:var(--sand)}
+.where{margin-top:14px;min-height:3.2em}
+.steps{display:flex;gap:22px;margin-top:12px}.steps figure{margin:0;font-size:14px;line-height:1.3;color:var(--steel)}.steps svg{display:block;width:84px;height:54px;overflow:visible}.steps b{color:var(--paper);font-weight:600}
+.shot{aspect-ratio:640/156;background:#1a212c url("images/pathways_walk.webp") no-repeat;background-size:546.875% auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+.prop{display:flex;gap:3px;height:10px;margin-top:clamp(28px,3.4vw,44px)}.count{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:10px clamp(24px,5vw,72px);margin-top:16px;font-size:15px;line-height:1.35}.count b{display:block;font:800 34px/1 var(--display);color:var(--paper)}.count div::after{content:"";display:block;width:30px;height:5px;margin-top:7px;background:var(--c)}
+
+.sec{border-top:1px solid var(--line);padding:clamp(48px,6vw,88px) 0}
+.sec>.wrap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px var(--gutter);align-items:start}
+.sec h2,.askhead{grid-column:1/span 4}.sec .body{grid-column:5/-1}.sec .full{grid-column:1/-1}
+
+/* the tape check: two rulers and nine threads */
+.tape{position:relative;height:250px;margin-top:4px}
+.tape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tape text{font:500 14px var(--text);fill:var(--mist)}.tape .nm{font:700 19px var(--display);fill:var(--paper)}
+
+.items{display:grid;grid-template-columns:1fr 1fr;gap:30px clamp(28px,4vw,60px)}.items h3{font:800 24px/1.05 var(--display);color:var(--paper);margin-bottom:8px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14.5px;line-height:1.2;font-variant-numeric:tabular-nums}th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}th{font-weight:500;color:var(--steel);font-size:13.5px}th:first-child,td:first-child{text-align:left}td:last-child{color:var(--paper);font-weight:700}tr.c2 td:last-child{color:#f08a50}tr.c1 td:last-child{color:var(--sand)}
+.plain{margin:0;padding:0;list-style:none}.plain li{padding:13px 0;border-bottom:1px solid var(--line)}.plain li:first-child{padding-top:0}.plain b{color:var(--paper);font-weight:600}
+
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}label{font-size:14.5px;font-weight:500;color:var(--mist);display:block}label.all,.send{grid-column:1/-1}
+input,textarea{display:block;width:100%;margin-top:6px;padding:12px 13px;min-height:48px;background:#111826;border:1px solid #34415a;border-radius:2px;color:var(--paper);font:400 16px/1.45 var(--text)}textarea{min-height:128px;resize:vertical}
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}.send p{font-size:15px}
+#sent{display:none;color:var(--paper);font-weight:600}#sent:target,#sent.on{display:block}
+footer{border-top:1px solid var(--line);padding:44px 0 52px;font-size:14px;line-height:1.7;color:var(--steel)}
+footer .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:24px 48px;align-items:start}footer .brand img{height:44px}footer .motto{margin-top:4px;color:var(--mist)}footer nav{display:flex;flex-wrap:wrap;gap:6px 26px}footer a{color:var(--mist);text-decoration:none}footer a:hover{color:var(--paper);text-decoration:underline;text-decoration-color:var(--rust);text-underline-offset:5px}footer address{font-style:normal;text-align:right}
+
+@media (max-width:900px){
+  .hero{display:block;height:auto}.film{position:relative;left:0;aspect-ratio:16/10;max-height:56svh;width:100%;-webkit-mask-image:none;mask-image:none}
+  .film video{object-position:50% 60%}.film::after{background:linear-gradient(180deg,rgba(10,14,23,.94) 0%,rgba(10,14,23,.62) 22%,rgba(10,14,23,0) 52%),linear-gradient(0deg,var(--night) 0%,rgba(10,14,23,.5) 14%,rgba(10,14,23,0) 38%)}
+  .hero .wrap{padding-top:14px}.copy{max-width:640px}.still{bottom:auto;top:calc(min(62.5vw,56svh) - 52px)}
+  .walk{padding-top:26px}.walk .head{grid-template-columns:minmax(0,1fr)}
+  .sec h2,.askhead,.sec .body{grid-column:1/-1}footer .wrap{grid-template-columns:minmax(0,1fr)}footer address{text-align:left}
+}
+@media (max-width:700px){
+  .track{--s:.8}.top .wrap{height:84px}.brand img{height:46px}.nav .prod{display:none}
+  .read{grid-template-columns:minmax(0,1fr)}.shot{order:-1;margin:0 calc(var(--gutter)*-1)}
+  .items,form{grid-template-columns:minmax(0,1fr)}.count b{font-size:30px}.count{font-size:14px;gap:10px 20px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://shoolrobotics.com/" aria-label="Shool Robotics home"><img src="images/logo_web.webp" alt="Shool Robotics" width="66" height="60"></a>
+  <nav class="nav" aria-label="Main"><a class="prod" href="https://shoolrobotics.com/zero">Shool-ZERO</a><a class="prod" href="https://shoolrobotics.com/autozero" aria-current="true">Shool Auto-Zero</a><a class="demo" href="#ask">Ask about your paths</a></nav>
+</div></header>
+
+<main id="main">
+<section class="hero" aria-labelledby="title">
+  <div class="film" role="img" aria-label="Film: Shool Auto-Zero, a small dark tracked land drone with three antennas, drives itself along a concrete sidewalk past a pond and a meadow."><video id="film" src="images/autozero/az4_sidewalk.mp4" muted playsinline loop preload="metadata" disablepictureinpicture aria-hidden="true"></video></div>
+  <div class="wrap"><div class="copy">
+    <p class="of"><a href="https://shoolrobotics.com/autozero">Shool Auto-Zero</a> for pathways</p>
+    <h1 id="title">A photo and a height for every joint in the sidewalk.</h1>
+    <p class="lede">Shool Auto-Zero is a small land drone that steers itself along a path and measures the pavement as it goes. You find out which edges are raised, how high they are and where.</p>
+    <div class="actions"><a class="btn" href="https://shoolrobotics.com/shool-sidewalk-record-sample.pdf">Open the sample report</a><a class="textlink" href="#ask">Ask about your paths</a></div>
+  </div></div>
+  <button class="round still" id="still" type="button" aria-pressed="false" aria-label="Pause film"><svg class="st" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg><svg class="go" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z"/></svg></button>
+</section>
+
+<section class="walk" id="walk" aria-labelledby="walk-title">
+  <div class="wrap head">
+    <h2 id="walk-title">This sidewalk has 128 joints. 23 are raised 1/4 inch or more.</h2>
+    <p>573 feet of a real sidewalk, seen from above, recorded in under nine minutes on December 27, 2026. Every mark is a joint, the line between two squares. The number is its height in inches.</p>
+  </div>
+  <div class="beltbox"><div class="belt" id="belt" tabindex="0" role="region" aria-label="The sidewalk from above, 573 feet long. Drag or scroll sideways."><div class="track" id="track"></div></div><span class="mark" aria-hidden="true"></span></div>
+  <div class="wrap">
+    <div class="player">
+      <button class="round" id="play" type="button" aria-pressed="false" aria-label="Pause"><svg class="st" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg><svg class="go" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z"/></svg></button>
+      <button class="round" id="prev" type="button" aria-label="Previous raised joint"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M10.5 1.5v11L3.5 7z"/></svg></button>
+      <div class="mini" id="mini" aria-hidden="true"></div>
+      <button class="round" id="next" type="button" aria-label="Next raised joint"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.5v11l7-5.5z"/></svg></button>
+    </div>
+    <div class="read">
+      <div id="out" aria-live="off">
+        <p class="num c2" id="num">13/16<small>inch</small></p>
+        <p class="where" id="where">260 feet from the start. The square before the joint is higher.</p>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="shot" id="shot" role="img" aria-label="Auto-Zero’s photo of this joint"></div>
+    </div>
+    <div class="prop" aria-hidden="true"><span style="flex:104;background:#5b6779"></span><span style="flex:20;background:var(--sand)"></span><span style="flex:3;background:var(--rust)"></span><span style="flex:1;background:var(--line)"></span></div>
+    <div class="count" role="group" aria-label="How many joints at which height">
+      <div style="--c:#5b6779"><b>104</b>under 1/4 inch</div><div style="--c:var(--sand)"><b>20</b>1/4 to 1/2 inch</div><div style="--c:var(--rust)"><b>3</b>over 1/2 inch</div>
+    </div>
+    <p style="margin-top:12px;font-size:15px;color:var(--steel)">One joint gave no clear height, and the report marks three for a check by hand. The street isn’t named because people live there.</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="tape-title"><div class="wrap">
+  <h2 id="tape-title">Checked with a tape measure</h2>
+  <div class="body"><p>We went back and measured nine of these places by hand. Eight came out the same to the nearest 1/16 inch. One was 1/16 inch apart. It was our own check and we used it to fine-tune the scale, so next somebody else should hold the tape.</p></div>
+  <div class="full tape" id="tape" role="img" aria-label="Nine places on two rulers, tape measure above and Auto-Zero below. Eight pairs line up to the nearest 1/16 inch. At 370 feet the tape says 9/16 and Auto-Zero 1/2 inch."></div>
+</div></section>
+
+<section class="sec" aria-labelledby="get-title"><div class="wrap">
+  <h2 id="get-title">What you get</h2>
+  <div class="body items">
+    <div><h3>A report</h3><p>The highest joints first, with photos. Then the whole path from above and every joint in a list.</p><p style="margin-top:12px"><a class="textlink" href="https://shoolrobotics.com/shool-sidewalk-record-sample.pdf">Open the sample, 5 pages</a></p></div>
+    <div><h3>A map file</h3><p>Every joint as a point with its height, ready to open in your GIS next to your sidewalks and work orders.</p></div>
+    <div><h3>A spreadsheet</h3><p>Every joint, left, middle and right, so you can sort by your own repair mark.</p><table><thead><tr><th>Feet</th><th>Left</th><th>Middle</th><th>Right</th><th>Height</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div><h3>The pictures</h3><p>A photo of every joint, and the path from above as one long picture. Record the same path again next year and you can see what moved.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" aria-labelledby="how-title"><div class="wrap">
+  <h2 id="how-title">How a path gets recorded</h2>
+  <ul class="body plain">
+    <li><b>Pick the path on a map.</b> Auto-Zero plans the route and steers itself. It hands back at street crossings, and a person can take over at any time.</li>
+    <li><b>It measures as it drives.</b> One camera takes the pictures. Another measures the distance to the ground, about 30 inches across.</li>
+    <li><b>Software finds the joints.</b> On this sidewalk it found 122 of the 128 by itself and none that weren’t there. The six it missed are 3/16 inch or less.</li>
+    <li><b>A person looks it over</b> before the record goes to you.</li>
+  </ul>
+</div></section>
+
+<section class="sec" id="ask" aria-labelledby="ask-title"><div class="wrap">
+  <div class="askhead"><h2 id="ask-title">Which path would you like to see like this?</h2><p style="margin-top:16px">Tell us where it is and what worries you about it.</p></div>
+  <div class="body"><form id="form" action="https://formsubmit.co/nishant@shoolrobotics.com" method="POST">
+    <input type="hidden" name="_subject" value="Pathways page: new message"><input type="hidden" name="_next" value="https://shoolrobotics.com/pathways#sent">
+    <label>Name<input id="f-name" type="text" name="name" autocomplete="name" required></label>
+    <label>City or organization<input id="f-org" type="text" name="company" autocomplete="organization"></label>
+    <label class="all">Email<input id="f-mail" type="email" name="email" autocomplete="email" required></label>
+    <label class="all">Your paths<textarea id="f-msg" name="message" placeholder="About how many miles, sidewalk or park path, and how you check them today" required></textarea></label>
+    <div class="send"><button class="btn" type="submit">Send</button><p>Or write to <a class="textlink" href="mailto:nishant@shoolrobotics.com">nishant@shoolrobotics.com</a></p></div>
+  </form><p id="sent" role="status" style="margin-top:16px">Thank you. Your message is on its way.</p></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><a class="brand" href="https://shoolrobotics.com/" aria-label="Shool Robotics home"><img src="images/logo_web.webp" alt="Shool Robotics" width="49" height="44" loading="lazy"></a><p class="motto">Land drones for a more resilient world.</p></div>
+  <nav aria-label="Footer"><a href="https://shoolrobotics.com/zero">Shool-ZERO</a><a href="https://shoolrobotics.com/autozero">Shool Auto-Zero</a><a href="https://shoolrobotics.com/puzzle">The island</a><a href="#ask">Ask about your paths</a></nav>
+  <address>Rochester, MI, USA<br><a href="mailto:nishant@shoolrobotics.com">nishant@shoolrobotics.com</a><br>&copy; 2026 Shool Robotics</address>
+</div></footer>
+
+<script>
+{
+/* one row per joint: feet, left, middle, right, height (sixteenths of an inch, -1 = no clear reading), class, far square higher, check by hand, photo */
+const J=[[2.2,2,1,1,2,0,0,0,-1],[7.3,2,0,1,2,0,1,0,-1],[11.7,1,0,1,1,0,0,0,-1],[16.3,1,2,1,2,0,0,0,-1],[20.3,1,1,2,2,0,0,0,-1],[24.3,2,3,1,3,0,0,0,-1],[28.4,1,1,-1,1,0,0,0,-1],[32.4,0,1,2,2,0,1,0,-1],[36.3,0,1,-1,1,0,0,0,-1],[40.4,5,5,-1,5,1,0,0,0],[45.3,1,1,-1,1,0,1,0,-1],[50.4,0,2,-1,2,0,0,0,-1],[55.3,1,0,-1,1,0,0,0,-1],[60.2,3,1,3,3,0,0,0,-1],[65.2,3,2,2,3,0,0,0,-1],[69.4,1,2,1,2,0,1,0,-1],[74.4,2,2,0,2,0,1,0,-1],[79.3,1,1,2,2,0,0,0,-1],[84.0,1,1,1,1,0,0,0,-1],[89.0,0,0,1,1,0,0,0,-1],[92.9,0,2,2,2,0,1,0,-1],[96.9,2,3,0,3,0,1,0,-1],[101.2,4,4,4,4,1,1,0,1],[105.2,1,0,0,1,0,0,0,-1],[109.2,0,1,1,1,0,0,0,-1],[113.1,1,2,0,2,0,1,0,-1],[117.1,1,3,4,4,1,0,0,2],[122.1,1,2,3,3,0,0,0,-1],[126.8,3,4,5,5,1,0,0,3],[130.6,3,0,2,3,0,1,0,-1],[134.5,0,1,0,1,0,0,0,-1],[138.2,7,6,6,7,1,1,0,4],[141.9,1,1,1,1,0,0,0,-1],[145.5,3,3,1,3,0,1,0,-1],[149.7,1,0,1,1,0,0,0,-1],[153.2,0,0,0,0,0,0,0,-1],[156.7,0,0,0,0,0,0,0,-1],[160.7,3,4,2,4,1,0,0,5],[164.7,0,0,1,1,0,0,0,-1],[168.7,2,0,1,2,0,1,0,-1],[172.6,3,1,1,3,0,1,0,-1],[176.5,1,0,1,1,0,1,0,-1],[180.5,0,1,3,3,0,0,0,-1],[184.5,0,0,1,1,0,1,0,-1],[188.5,4,2,1,4,1,1,0,6],[193.0,0,0,-1,0,0,0,0,-1],[197.3,2,3,-1,3,0,0,0,-1],[201.3,0,1,-1,1,0,0,0,-1],[206.2,2,1,-1,2,0,1,0,-1],[210.9,3,3,-1,3,0,1,0,-1],[215.7,0,1,3,3,0,1,0,-1],[220.4,2,0,0,2,0,1,0,-1],[225.3,1,2,0,2,0,1,0,-1],[230.1,2,2,1,2,0,1,0,-1],[234.8,0,0,0,0,0,1,0,-1],[239.6,0,0,0,0,0,0,0,-1],[244.3,2,2,2,2,0,1,0,-1],[248.1,1,1,1,1,0,1,0,-1],[252.2,6,8,9,9,2,1,0,7],[256.2,1,0,0,1,0,0,0,-1],[260.4,11,13,12,13,2,0,0,8],[264.8,2,3,1,3,0,1,0,-1],[270.0,3,6,-1,3,0,0,1,9],[275.2,0,1,0,1,0,0,0,-1],[280.0,4,5,7,7,1,0,0,10],[284.9,0,0,1,1,0,0,0,-1],[289.6,2,2,1,2,0,1,0,-1],[294.4,4,4,-1,4,1,1,0,11],[299.3,2,0,1,2,0,1,0,-1],[304.0,6,3,-1,6,1,0,0,12],[308.0,2,1,1,2,0,0,0,-1],[311.8,3,1,1,3,0,0,0,-1],[316.4,2,2,1,2,0,0,0,-1],[320.3,0,1,2,2,0,1,0,-1],[324.3,0,1,0,1,0,1,0,-1],[328.3,1,1,0,1,0,1,0,-1],[332.3,1,3,6,6,1,0,0,13],[337.2,1,2,5,5,1,0,0,14],[342.1,1,0,1,1,0,0,0,-1],[346.9,0,0,-1,0,0,1,0,-1],[352.0,3,4,-1,4,1,1,0,15],[357.0,1,0,-1,1,0,0,0,-1],[361.9,2,2,-1,2,0,1,0,-1],[365.9,3,4,-1,4,1,1,0,16],[369.8,9,8,6,9,2,1,0,17],[374.9,1,0,-1,1,0,1,0,-1],[380.4,2,1,-1,2,0,1,0,-1],[385.5,4,2,0,2,0,0,1,18],[390.3,3,5,-1,5,1,0,0,19],[395.3,1,2,3,3,0,0,0,-1],[400.3,1,1,2,2,0,0,0,-1],[405.4,1,1,0,1,0,1,0,-1],[410.3,1,1,0,1,0,1,0,-1],[415.3,-1,-1,-1,-1,0,0,1,20],[420.0,1,2,-1,2,0,0,0,-1],[425.1,3,1,-1,3,0,1,0,-1],[430.0,2,2,-1,2,0,1,0,-1],[434.5,2,2,-1,2,0,1,0,-1],[439.0,4,4,-1,4,1,1,0,21],[443.0,3,3,-1,3,0,1,0,-1],[447.4,5,8,8,8,1,1,0,22],[451.5,1,2,0,2,0,1,0,-1],[455.6,1,2,2,2,0,1,0,-1],[459.7,1,2,3,3,0,1,0,-1],[463.6,2,2,1,2,0,1,0,-1],[467.7,0,2,4,4,1,1,0,23],[471.8,0,1,0,1,0,0,0,-1],[475.7,5,5,4,5,1,0,0,24],[480.6,3,0,0,3,0,1,0,-1],[485.6,2,2,3,3,0,0,0,-1],[490.4,2,1,2,2,0,0,0,-1],[495.0,0,2,2,2,0,1,0,-1],[500.0,1,3,2,3,0,1,0,-1],[504.9,1,1,2,2,0,1,0,-1],[509.8,2,0,0,2,0,0,0,-1],[514.7,1,2,1,2,0,1,0,-1],[519.4,1,2,1,2,0,1,0,-1],[523.5,6,3,2,6,1,0,0,25],[528.3,1,1,2,2,0,0,0,-1],[533.3,1,2,1,2,0,0,0,-1],[538.2,2,0,1,2,0,1,0,-1],[543.2,0,1,1,1,0,0,0,-1],[548.1,2,1,0,2,0,1,0,-1],[553.1,1,1,1,1,0,1,0,-1],[558.0,1,1,0,1,0,1,0,-1],[563.0,1,1,1,1,0,1,0,-1],[567.9,3,3,1,3,0,1,0,-1],[572.8,0,1,1,1,0,0,0,-1]];
+/* tape check: feet, tape in sixteenths, Auto-Zero in inches (middle strip) */
+const T=[[40.4,5,0.315],[126.8,4,0.256],[160.7,4,0.248],[220.4,0,0.016],[252.2,8,0.484],[260.4,13,0.787],[369.8,9,0.484],[447.4,8,0.496],[475.7,5,0.311]];
+const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motion:reduce)').matches, END=573.4, PX=60.96, SPEED=67;  /* 67 px/s is the real speed, 1.1 feet a second */
+const fr=k=>{if(k<0)return '–';if(!k)return '0';const w=k>>4,r=k&15;let n=r,d=16;while(n&&n%2===0){n/=2;d/=2}return (w?w+' ':'')+(r?n+'/'+d:'')};
+const belt=$('belt'),track=$('track'),mini=$('mini'),R=J.filter(j=>j[8]>=0),cl=j=>j[7]?'ch':'c'+j[5];
+track.innerHTML=Array.from({length:10},(_,i)=>`<div style="--i:${i}"></div>`).join('')+J.map(j=>`<i class="${cl(j)}" style="--x:${j[0]}">${j[7]?'check':fr(j[4])}</i>`).join('')+Array.from({length:58},(_,i)=>`<s style="--x:${i*10}">${i*10} ft</s>`).join('');
+mini.innerHTML=J.filter(j=>j[5]).map(j=>`<i class="c${j[5]}" style="left:${j[0]/END*100}%"></i>`).join('')+'<b></b>';
+const win=mini.querySelector('b'),S=()=>parseFloat(getComputedStyle(track).getPropertyValue('--s'))||1;
+let s=S(),pos=248.4*PX*s,on=!calm,seen=true,raf=0,last=0,cur=null;
+const step=(v,far,name)=>{const h=v<0?0:v*2.6,a=far?40:40-h,b=far?40-h:40;return `<figure><svg viewBox="0 0 84 54" aria-hidden="true"><path d="M0 ${a}H42M42 ${b}H84" stroke="#c3ccd8" stroke-width="3" fill="none"/>${v>0?`<path d="M42 ${a}V${b}" stroke="#dd6b2f" stroke-width="4"/>`:''}</svg>${name} <b>${fr(v)}</b></figure>`};
+function show(j){
+  if(j===cur)return;cur=j;const n=$('num');
+  n.className='num '+(j[7]?'':'c'+j[5]);n.innerHTML=j[7]?'Check<small>by hand</small>':fr(j[4])+'<small>inch</small>';
+  $('where').textContent=Math.round(j[0])+' feet from the start. '+(j[7]?(j[4]<0?'No clear reading here, so a person should look.':'One strip reads much higher than the others, so a person should look.'):'The square '+(j[6]?'after':'before')+' the joint is higher.');
+  $('steps').innerHTML=step(j[1],j[6],'Left')+step(j[2],j[6],'Middle')+step(j[3],j[6],'Right');
+  const p=j[8],x=p%5,y=p/5|0;$('shot').style.backgroundPosition=(x*640/(3500-640)*100)+'% '+((1950+y*156)/(2886-156)*100)+'%';
+}
+function paint(){const f=belt.scrollLeft/(PX*s),w=belt.clientWidth/(PX*s);show(R.reduce((a,b)=>Math.abs(b[0]-f)<Math.abs(a[0]-f)?b:a));win.style.left=Math.max(0,(f-w/2)/END*100)+'%';win.style.right=Math.max(0,100-(f+w/2)/END*100)+'%'}
+function tick(t){raf=0;if(!on||!seen)return;pos+=SPEED*s*Math.min(t-last,80)/1000;last=t;if(pos>END*PX*s)pos=0;belt.scrollLeft=pos;raf=requestAnimationFrame(tick)}
+function run(){if(on&&seen&&!raf){pos=belt.scrollLeft;last=performance.now();raf=requestAnimationFrame(tick)}}
+function set(v){on=v;$('play').setAttribute('aria-pressed',String(!v));$('play').setAttribute('aria-label',v?'Pause':'Play');run()}
+function go(f,smooth){set(false);belt.scrollTo({left:f*PX*s,behavior:smooth&&!calm?'smooth':'auto'})}
+belt.scrollLeft=pos;paint();belt.addEventListener('scroll',paint,{passive:true});
+for(const e of['wheel','touchstart','keydown'])belt.addEventListener(e,()=>set(false),{passive:true});
+$('play').onclick=()=>set(!on);
+let goal=0,hopAt=-9e9;
+const hop=d=>{const f=performance.now()-hopAt<1500?goal:belt.scrollLeft/(PX*s),i=d>0?R.findIndex(j=>j[0]>f+.3):R.findLastIndex(j=>j[0]<f-.3);$('out').setAttribute('aria-live','polite');goal=R[i<0?(d>0?0:R.length-1):i][0];hopAt=performance.now();go(goal,true)};
+$('next').onclick=()=>hop(1);$('prev').onclick=()=>hop(-1);
+let hold=null;belt.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;set(false);hold=[e.clientX,belt.scrollLeft];belt.classList.add('drag');belt.setPointerCapture(e.pointerId)});
+belt.addEventListener('pointermove',e=>{if(hold)belt.scrollLeft=hold[1]-(e.clientX-hold[0])});
+for(const e of['pointerup','pointercancel'])belt.addEventListener(e,()=>{hold=null;belt.classList.remove('drag')});
+let sk=false;const seek=e=>{const r=mini.getBoundingClientRect();go(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*END,false)};
+mini.addEventListener('pointerdown',e=>{sk=true;mini.setPointerCapture(e.pointerId);seek(e)});mini.addEventListener('pointermove',e=>{if(sk)seek(e)});for(const e of['pointerup','pointercancel'])mini.addEventListener(e,()=>sk=false);
+addEventListener('resize',()=>{const f=belt.scrollLeft/(PX*s);s=S();belt.scrollLeft=pos=f*PX*s;paint();rule()});
+$('rows').innerHTML=J.filter(j=>j[0]>251&&j[0]<271).map(j=>`<tr class="${cl(j)}"><td>${Math.round(j[0])}</td><td>${fr(j[1])}</td><td>${fr(j[2])}</td><td>${fr(j[3])}</td><td>${fr(j[4])}${j[7]?'*':''}</td></tr>`).join('');
+
+function rule(){
+  const el=$('tape'),w=el.clientWidth,x0=8,x1=w-14,X=v=>x0+(x1-x0)*v/.875,a=74,b=184;let o='';
+  for(let i=0;i<=14;i++){const x=X(i/16),h=i%4===0?22:i%2===0?15:9;o+=`<path d="M${x} ${a}V${a-h}M${x} ${b}V${b+h}" stroke="#8b98aa"/>`;if(i%4===0)o+=`<text x="${x}" y="${a-28}" text-anchor="${i?'middle':'start'}">${i?fr(i)+(i===4?' inch':''):'0'}</text>`}
+  o+=`<path d="M${x0} ${a}H${x1}M${x0} ${b}H${x1}" stroke="#8b98aa" stroke-width="1.5"/><text class="nm" x="${x0}" y="18">Tape measure</text><text class="nm" x="${x0}" y="${b+52}">Auto-Zero</text>`;
+  const n={};for(const t of T){const k=t[1],u=n[k]=(n[k]||0)+1,d=(u-1)*7,p=X(k/16)+d,q=X(t[2])+d;o+=`<path d="M${p} ${a}C${p} ${a+44} ${q} ${b-44} ${q} ${b}" stroke="${Math.abs(k/16-t[2])>.04?'#efb18a':'#dd6b2f'}" stroke-width="2.5" fill="none"/><circle cx="${p}" cy="${a}" r="4.5" fill="#f2f4f7"/><circle cx="${q}" cy="${b}" r="5.5" fill="#dd6b2f"/>`}
+  const g=T.find(t=>t[1]===9),m=(X(9/16)+X(g[2]))/2;o+=`<text x="${m+14}" y="${(a+b)/2+4}">${w>560?'the one that was 1/16 apart':'1/16 apart'}</text>`;
+  el.innerHTML=`<svg aria-hidden="true">${o}</svg>`;
+}
+rule();
+
+const film=$('film');let fon=!calm;const fset=v=>{fon=v;$('still').setAttribute('aria-pressed',String(!v));$('still').setAttribute('aria-label',v?'Pause film':'Play film');if(v){const p=film.play();if(p)p.catch(()=>{})}else film.pause()};
+$('still').onclick=()=>fset(!fon);if(calm)film.currentTime=9;fset(fon);
+if('IntersectionObserver'in window){
+  const o1=new IntersectionObserver(e=>{seen=e[0].isIntersecting;run()},{threshold:.2});o1.observe(belt);
+  const o2=new IntersectionObserver(e=>{if(!fon)return;if(e[0].isIntersecting){const p=film.play();if(p)p.catch(()=>{})}else film.pause()});o2.observe(film);
+}
+set(on);
+const live=/(^|\.)shoolrobotics\.com$/.test(location.hostname);
+if(!live)for(const a of document.querySelectorAll('a[href$=".pdf"]'))a.addEventListener('click',e=>{e.preventDefault();a.textContent='Opens once the page is live'});
+$('form').addEventListener('submit',e=>{if(live)return;e.preventDefault();const m=$('sent');m.textContent='This is the preview. The form sends once the page is live.';m.classList.add('on')});
+}
+</script>
+</body>
+</html>

@@ -16,6 +16,10 @@ Live at: https://shoolrobotics.com
   and /autozero, the origin statement, and Request a demo. The island (/puzzle) is linked from the footer. Fonts are
   self-hosted in `fonts/` (Big Shoulders Display, Public Sans); light logo `images/logo_web.webp`. `landing_reel.mp4`
   and `footer-brand-video.mp4` (also in the /zero footer) go through the Worker (wrangler.jsonc) for byte ranges.
+- `pathways.html` (/pathways): Shool Auto-Zero for pathways (since 2026-12-28), reached from the Pathways section of /autozero. A real sidewalk
+  seen from above to drag or play, every joint with its height, a tape check, and a form with its own subject ("Pathways page: new message").
+  One picture, `images/pathways_walk.webp`, holds the walk in 10 rows and 26 photos below it (the /autozero section carries its own small piece of row 5 inside the page).
+  The sample report is `shool-sidewalk-record-sample.pdf`. Made by `page_src.html` + `build_page.py` (kept with the measuring code, not here).
 - `puzzle.html` (/puzzle): the 3D island entry page (the home page until 2026-12-15, unchanged): both land
   drones driving, Day/Night and the hidden rescue easter egg. Scripts `js/three.min.js`, `js/island.js`, `js/entry.js`.
 - `zero.html` (/zero): the Shool-ZERO site (the former home page, unchanged apart from the logo linking to /).
